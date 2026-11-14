@@ -1,0 +1,48 @@
+{
+  "schema": "pruefstand/fall/v1",
+  "id": "placerule-validierung/2026/0023",
+  "art": "entscheidung",
+  "titel": "HR101-duplicate-zone: invalid HR101",
+  "beschreibung": "Validate the fixture document with SPEC 7 of Placerule 0.1.",
+  "eingabe": {
+    "aufgabe": "validate"
+  },
+  "dateien": [
+    {
+      "name": "placerule",
+      "pfad": "HR101-duplicate-zone.json",
+      "sha256": "9ee16a8c67faaab3e72d13113fe2cf68d9c90bcfc63e1c76fe8ce1c19e47bc61"
+    }
+  ],
+  "erwartet": {
+    "valid": {
+      "exakt": false
+    },
+    "fehlercodes": {
+      "menge": [
+        "HR101"
+      ]
+    },
+    "warncodes": {
+      "menge": []
+    }
+  },
+  "rechtsgrundlage": [
+    {
+      "fundstelle": "Placerule 0.1, SPEC.md section 7",
+      "abgerufen": "2026-11-12"
+    }
+  ],
+  "gueltig_ab": "2026-11-12",
+  "status": "entwurf",
+  "herkunft": {
+    "erzeugt": "hand",
+    "quelle": "examples/invalid/manifest.json#HR101-duplicate-zone",
+    "erzeugt_am": "2026-11-12"
+  },
+  "tags": [
+    "placerule",
+    "validierung",
+    "HR101"
+  ]
+}

@@ -1,0 +1,48 @@
+{
+  "schema": "pruefstand/fall/v1",
+  "id": "placerule-validierung/2026/0045",
+  "art": "entscheidung",
+  "titel": "HR123-signed-then-changed: invalid HR123",
+  "beschreibung": "Validate the fixture document with SPEC 7 of Placerule 0.1.",
+  "eingabe": {
+    "aufgabe": "validate"
+  },
+  "dateien": [
+    {
+      "name": "placerule",
+      "pfad": "HR123-signed-then-changed.json",
+      "sha256": "eddc3474f8abe9c267eb37991237407ad35869cd3baa80cecb5f70aa7534ba34"
+    }
+  ],
+  "erwartet": {
+    "valid": {
+      "exakt": false
+    },
+    "fehlercodes": {
+      "menge": [
+        "HR123"
+      ]
+    },
+    "warncodes": {
+      "menge": []
+    }
+  },
+  "rechtsgrundlage": [
+    {
+      "fundstelle": "Placerule 0.1, SPEC.md section 7",
+      "abgerufen": "2026-11-12"
+    }
+  ],
+  "gueltig_ab": "2026-11-12",
+  "status": "entwurf",
+  "herkunft": {
+    "erzeugt": "hand",
+    "quelle": "examples/invalid/manifest.json#HR123-signed-then-changed",
+    "erzeugt_am": "2026-11-12"
+  },
+  "tags": [
+    "placerule",
+    "validierung",
+    "HR123"
+  ]
+}

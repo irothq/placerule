@@ -1,0 +1,50 @@
+{
+  "schema": "pruefstand/fall/v1",
+  "id": "placerule-validierung/2026/0042",
+  "art": "entscheidung",
+  "titel": "HR120-longitude-out-of-range: invalid HR120",
+  "beschreibung": "Validate the fixture document with SPEC 7 of Placerule 0.1.",
+  "eingabe": {
+    "aufgabe": "validate"
+  },
+  "dateien": [
+    {
+      "name": "placerule",
+      "pfad": "HR120-longitude-out-of-range.json",
+      "sha256": "5ee15a2f3daa1b3ce5c1c379030f051a0a011c07830251dbb6d2820b180fde26"
+    }
+  ],
+  "erwartet": {
+    "valid": {
+      "exakt": false
+    },
+    "fehlercodes": {
+      "menge": [
+        "HR120"
+      ]
+    },
+    "warncodes": {
+      "menge": [
+        "W201"
+      ]
+    }
+  },
+  "rechtsgrundlage": [
+    {
+      "fundstelle": "Placerule 0.1, SPEC.md section 7",
+      "abgerufen": "2026-11-12"
+    }
+  ],
+  "gueltig_ab": "2026-11-12",
+  "status": "entwurf",
+  "herkunft": {
+    "erzeugt": "hand",
+    "quelle": "examples/invalid/manifest.json#HR120-longitude-out-of-range",
+    "erzeugt_am": "2026-11-12"
+  },
+  "tags": [
+    "placerule",
+    "validierung",
+    "HR120"
+  ]
+}

@@ -1,0 +1,48 @@
+{
+  "schema": "pruefstand/fall/v1",
+  "id": "placerule-validierung/2026/0019",
+  "art": "entscheidung",
+  "titel": "HR001-unknown-property: invalid HR001",
+  "beschreibung": "Validate the fixture document with SPEC 7 of Placerule 0.1.",
+  "eingabe": {
+    "aufgabe": "validate"
+  },
+  "dateien": [
+    {
+      "name": "placerule",
+      "pfad": "HR001-unknown-property.json",
+      "sha256": "666adb66050bef9d56ffd6910ec9f105bad9c70bc696a34e7a17d30fc6ef06a0"
+    }
+  ],
+  "erwartet": {
+    "valid": {
+      "exakt": false
+    },
+    "fehlercodes": {
+      "menge": [
+        "HR001"
+      ]
+    },
+    "warncodes": {
+      "menge": []
+    }
+  },
+  "rechtsgrundlage": [
+    {
+      "fundstelle": "Placerule 0.1, SPEC.md section 7",
+      "abgerufen": "2026-11-12"
+    }
+  ],
+  "gueltig_ab": "2026-11-12",
+  "status": "entwurf",
+  "herkunft": {
+    "erzeugt": "hand",
+    "quelle": "examples/invalid/manifest.json#HR001-unknown-property",
+    "erzeugt_am": "2026-11-12"
+  },
+  "tags": [
+    "placerule",
+    "validierung",
+    "HR001"
+  ]
+}

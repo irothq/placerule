@@ -1,0 +1,48 @@
+{
+  "schema": "pruefstand/fall/v1",
+  "id": "placerule-validierung/2026/0040",
+  "art": "entscheidung",
+  "titel": "HR119-light-with-ifc-map: invalid HR119",
+  "beschreibung": "Validate the fixture document with SPEC 7 of Placerule 0.1.",
+  "eingabe": {
+    "aufgabe": "validate"
+  },
+  "dateien": [
+    {
+      "name": "placerule",
+      "pfad": "HR119-light-with-ifc-map.json",
+      "sha256": "a147de706c9cdf2946bfae4722b9e808798950863d71feaeda63164d30bc151a"
+    }
+  ],
+  "erwartet": {
+    "valid": {
+      "exakt": false
+    },
+    "fehlercodes": {
+      "menge": [
+        "HR119"
+      ]
+    },
+    "warncodes": {
+      "menge": []
+    }
+  },
+  "rechtsgrundlage": [
+    {
+      "fundstelle": "Placerule 0.1, SPEC.md section 7",
+      "abgerufen": "2026-11-12"
+    }
+  ],
+  "gueltig_ab": "2026-11-12",
+  "status": "entwurf",
+  "herkunft": {
+    "erzeugt": "hand",
+    "quelle": "examples/invalid/manifest.json#HR119-light-with-ifc-map",
+    "erzeugt_am": "2026-11-12"
+  },
+  "tags": [
+    "placerule",
+    "validierung",
+    "HR119"
+  ]
+}

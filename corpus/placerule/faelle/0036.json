@@ -1,0 +1,54 @@
+{
+  "schema": "pruefstand/fall/v1",
+  "id": "placerule/2026/0036",
+  "art": "entscheidung",
+  "titel": "H31: transport_robot charge H1-OG1-FLUR (pro-hotel-rhein)",
+  "beschreibung": "Decision table case H31 of Placerule 0.1 (examples/decisions.json).",
+  "eingabe": {
+    "anfrage": {
+      "agent": "transport_robot",
+      "zone": "H1-OG1-FLUR",
+      "action": "charge",
+      "at": "2027-03-10T14:03:00+01:00"
+    }
+  },
+  "dateien": [
+    {
+      "name": "placerule",
+      "pfad": "pro-hotel-rhein.json",
+      "sha256": "8cdd82c852f4fc23fd6c3d8c9f8d7f7e806d27933ddb83741f1332323822260b"
+    }
+  ],
+  "erwartet": {
+    "effect": {
+      "exakt": "deny"
+    },
+    "rule_id": {
+      "exakt": null
+    },
+    "reason": {
+      "exakt": "default"
+    },
+    "source": {
+      "exakt": "placerule"
+    }
+  },
+  "rechtsgrundlage": [
+    {
+      "fundstelle": "Placerule 0.1, SPEC.md section 4.1 and 5",
+      "abgerufen": "2026-11-06"
+    }
+  ],
+  "gueltig_ab": "2026-11-06",
+  "status": "entwurf",
+  "herkunft": {
+    "erzeugt": "hand",
+    "quelle": "examples/decisions.json#H31",
+    "erzeugt_am": "2026-11-06"
+  },
+  "tags": [
+    "placerule",
+    "pro-hotel-rhein",
+    "default"
+  ]
+}

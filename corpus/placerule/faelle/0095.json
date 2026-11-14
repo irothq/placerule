@@ -1,0 +1,54 @@
+{
+  "schema": "pruefstand/fall/v1",
+  "id": "placerule/2026/0095",
+  "art": "entscheidung",
+  "titel": "S03: delivery_robot traverse MS-SCHULE (city-musterstadt-innenstadt)",
+  "beschreibung": "Decision table case S03 of Placerule 0.1 (examples/decisions.json).",
+  "eingabe": {
+    "anfrage": {
+      "agent": "delivery_robot",
+      "zone": "MS-SCHULE",
+      "action": "traverse",
+      "at": "2027-06-12T07:30:00+02:00"
+    }
+  },
+  "dateien": [
+    {
+      "name": "placerule",
+      "pfad": "city-musterstadt-innenstadt.json",
+      "sha256": "e7a672b49cdf9c066517bb9a4c27b29660115aa7fe4cd2686ffbba99c6b4f42c"
+    }
+  ],
+  "erwartet": {
+    "effect": {
+      "exakt": "allow"
+    },
+    "rule_id": {
+      "exakt": null
+    },
+    "reason": {
+      "exakt": "default"
+    },
+    "source": {
+      "exakt": "placerule"
+    }
+  },
+  "rechtsgrundlage": [
+    {
+      "fundstelle": "Placerule 0.1, SPEC.md section 4.1 and 5",
+      "abgerufen": "2026-11-06"
+    }
+  ],
+  "gueltig_ab": "2026-11-06",
+  "status": "entwurf",
+  "herkunft": {
+    "erzeugt": "hand",
+    "quelle": "examples/decisions.json#S03",
+    "erzeugt_am": "2026-11-06"
+  },
+  "tags": [
+    "placerule",
+    "city-musterstadt-innenstadt",
+    "default"
+  ]
+}

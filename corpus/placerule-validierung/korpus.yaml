@@ -1,0 +1,50 @@
+{
+  "schema": "pruefstand/korpus/v1",
+  "id": "placerule-validierung",
+  "version": "2026.11",
+  "titel": "Placerule 0.1: validation (valid or not, with which codes)",
+  "beschreibung": "Each case: one document (fixture). Expected: valid yes/no, the set of error codes and the set of warning codes of SPEC 7. Invalid documents come from examples/invalid/manifest.json, one per rule.",
+  "sprache": "en",
+  "lizenz": "CC-BY-4.0",
+  "herausgeber": "irot Placerule",
+  "kriterium": {
+    "art": "alle"
+  },
+  "eingabe_schema": {
+    "type": "object",
+    "required": [
+      "aufgabe"
+    ],
+    "additionalProperties": false,
+    "properties": {
+      "aufgabe": {
+        "const": "validate"
+      }
+    }
+  },
+  "ausgabe_schema": {
+    "type": "object",
+    "required": [
+      "valid",
+      "fehlercodes",
+      "warncodes"
+    ],
+    "properties": {
+      "valid": {
+        "type": "boolean"
+      },
+      "fehlercodes": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "warncodes": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}

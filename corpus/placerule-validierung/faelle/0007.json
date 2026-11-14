@@ -1,0 +1,46 @@
+{
+  "schema": "pruefstand/fall/v1",
+  "id": "placerule-validierung/2026/0007",
+  "art": "entscheidung",
+  "titel": "light-piso-es: valid",
+  "beschreibung": "Validate the fixture document with SPEC 7 of Placerule 0.1.",
+  "eingabe": {
+    "aufgabe": "validate"
+  },
+  "dateien": [
+    {
+      "name": "placerule",
+      "pfad": "light-piso-es.json",
+      "sha256": "a00a9bfb3991a85b6ea8f6f13fbb7c3b646c1ef2a2f81773cba6580ec2878e57"
+    }
+  ],
+  "erwartet": {
+    "valid": {
+      "exakt": true
+    },
+    "fehlercodes": {
+      "menge": []
+    },
+    "warncodes": {
+      "menge": []
+    }
+  },
+  "rechtsgrundlage": [
+    {
+      "fundstelle": "Placerule 0.1, SPEC.md section 7",
+      "abgerufen": "2026-11-12"
+    }
+  ],
+  "gueltig_ab": "2026-11-12",
+  "status": "entwurf",
+  "herkunft": {
+    "erzeugt": "hand",
+    "quelle": "examples/valid/light-piso-es.json",
+    "erzeugt_am": "2026-11-12"
+  },
+  "tags": [
+    "placerule",
+    "validierung",
+    "valid"
+  ]
+}

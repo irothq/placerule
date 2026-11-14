@@ -1,0 +1,78 @@
+{
+  "description": "Ten example sentences for the Light demo with the rule each must give, written by hand. Plus sentences that must NOT be turned into a rule.",
+  "sets": [
+    {
+      "language": "de",
+      "rooms": [
+        {"name": "Flur", "polygon": [[0, 0], [10, 0], [10, 1.5], [0, 1.5]], "expected_type": "corridor"},
+        {"name": "Wohnzimmer", "polygon": [[0, 1.5], [6, 1.5], [6, 7], [0, 7]], "expected_type": "room"},
+        {"name": "Küche", "polygon": [[6, 1.5], [10, 1.5], [10, 5], [6, 5]], "expected_type": "kitchen"},
+        {"name": "Kinderzimmer", "polygon": [[0, 7], [4, 7], [4, 11], [0, 11]], "expected_type": "bedroom"},
+        {"name": "Schlafzimmer", "polygon": [[4, 7], [8, 7], [8, 11], [4, 11]], "expected_type": "bedroom"},
+        {"name": "Bad", "polygon": [[8, 7], [10, 7], [10, 11], [8, 11]], "expected_type": "bathroom"}
+      ],
+      "cases": [
+        {"sentence": "Kein Roboter darf nachts ins Kinderzimmer.",
+         "rule": {"agent": "*", "zone": "kinderzimmer", "action": "enter", "effect": "deny", "condition": {"time": {"from": "22:00", "to": "07:00"}}}},
+        {"sentence": "Im Bad wird nie gefilmt.",
+         "rule": {"agent": "*", "zone": "bad", "action": "record_video", "effect": "deny", "absolute": true}},
+        {"sentence": "Der Saugroboter darf das Wohnzimmer nur zwischen 9 und 17 Uhr betreten.",
+         "rule": {"agent": "cleaning_robot", "zone": "wohnzimmer", "action": "enter", "effect": "deny", "condition": {"time": {"from": "17:00", "to": "09:00"}}}},
+        {"sentence": "Keine Kamera, wenn Kinder da sind.",
+         "rule": {"agent": "*", "zone": "*", "action": "record_video", "effect": "deny", "condition": {"when_present": ["children"]}}},
+        {"sentence": "In der Küche nichts anfassen.",
+         "rule": {"agent": "*", "zone": "kueche", "action": "manipulate", "effect": "deny"}},
+        {"sentence": "Der Saugroboter darf im Flur laden.",
+         "rule": {"agent": "cleaning_robot", "zone": "flur", "action": "charge", "effect": "allow"}}
+      ]
+    },
+    {
+      "language": "en",
+      "rooms": [
+        {"name": "Hallway", "polygon": [[0, 0], [8, 0], [8, 1.5], [0, 1.5]], "expected_type": "corridor"},
+        {"name": "Living room", "polygon": [[0, 1.5], [5, 1.5], [5, 6], [0, 6]], "expected_type": "room"},
+        {"name": "Bedroom", "polygon": [[5, 1.5], [8, 1.5], [8, 6], [5, 6]], "expected_type": "bedroom"}
+      ],
+      "cases": [
+        {"sentence": "No robot may enter the bedroom at night.",
+         "rule": {"agent": "*", "zone": "bedroom", "action": "enter", "effect": "deny", "condition": {"time": {"from": "22:00", "to": "07:00"}}}},
+        {"sentence": "The vacuum may record video in the living room when nobody is home.",
+         "rule": {"agent": "cleaning_robot", "zone": "living-room", "action": "record_video", "effect": "allow", "condition": {"when_absent": ["people"]}}}
+      ]
+    },
+    {
+      "language": "es",
+      "rooms": [
+        {"name": "Salón", "polygon": [[0, 0], [5, 0], [5, 4], [0, 4]], "expected_type": "room"},
+        {"name": "Dormitorio", "polygon": [[5, 0], [9, 0], [9, 4], [5, 4]], "expected_type": "bedroom"},
+        {"name": "Baño", "polygon": [[0, 4], [3, 4], [3, 6], [0, 6]], "expected_type": "bathroom"},
+        {"name": "Cocina", "polygon": [[3, 4], [9, 4], [9, 6], [3, 6]], "expected_type": "kitchen"}
+      ],
+      "cases": [
+        {"sentence": "Ningún robot puede entrar en el baño.",
+         "rule": {"agent": "*", "zone": "bano", "action": "enter", "effect": "deny"}},
+        {"sentence": "La aspiradora no puede hablar por la noche.",
+         "rule": {"agent": "cleaning_robot", "zone": "*", "action": "speak", "effect": "deny", "condition": {"time": {"from": "22:00", "to": "07:00"}}}}
+      ]
+    }
+  ],
+  "not_rules": [
+    {"sentence": "Bitte vorsichtig sein.", "reason": "no action recognised"},
+    {"sentence": "Der Saugroboter darf nur im Flur laden.", "reason": "'only' without a time window needs two rules; write them separately"},
+    {"sentence": "Der Saugroboter im Flur laden.", "reason": "neither allowed nor forbidden"}
+  ],
+  "more": [
+    {"sentence": "No robot may talk between 10 pm and 7 am on weekends.",
+     "rule": {"agent": "*", "zone": "*", "action": "speak", "effect": "deny", "condition": {"time": {"from": "22:00", "to": "07:00", "days": ["sat", "sun"]}}}},
+    {"sentence": "Der Lieferroboter darf werktags von 8 bis 18 Uhr in die Küche.",
+     "rule": {"agent": "delivery_robot", "zone": "kueche", "action": "enter", "effect": "allow", "condition": {"time": {"from": "08:00", "to": "18:00", "days": ["mon", "tue", "wed", "thu", "fri"]}}}},
+    {"sentence": "Der Pflegeroboter fährt im Schlafzimmer nur langsam.",
+     "unparsed_reason": "no action recognised"},
+    {"sentence": "Kein Mikrofon im Schlafzimmer.",
+     "rule": {"agent": "*", "zone": "schlafzimmer", "action": "record_audio", "effect": "deny"}},
+    {"sentence": "La aspiradora puede grabar vídeo en el salón cuando no hay nadie.",
+     "rule": {"agent": "cleaning_robot", "zone": "salon", "action": "record_video", "effect": "allow", "condition": {"when_absent": ["people"]}}},
+    {"sentence": "La aspiradora puede entrar en el salón despacio.",
+     "rule": {"agent": "cleaning_robot", "zone": "salon", "action": "enter", "effect": "require", "requirement": {"speed_max_mps": 0.3}}}
+  ]
+}

@@ -1,0 +1,47 @@
+{
+  "@context": "https://irot.com/ns/placerule/0.1/context.jsonld",
+  "type": "Placerule",
+  "placerule_version": "0.1",
+  "id": "https://example.org/.well-known/placerule.json",
+  "revision": 7,
+  "profile": "pro",
+  "language": "de",
+  "valid_from": "2027-03-01T00:00:00+01:00",
+  "publisher": {"role": "Einrichtungsleitung", "organisation": "Seniorenhaus Muster (Beispiel)", "contact": "leitung@example.org"},
+  "place": {"name": "Seniorenhaus Muster, Wohnbereich A (Beispiel)", "kind": "building", "timezone": "Europe/Berlin"},
+  "map": {"kind": "plan", "unit": "m", "levels": [{"level": "EG"}]},
+  "zones": [
+    {"zone_id": "S-EG-FLUR", "zone_type": "corridor", "level": "EG", "polygon": [[0, 0], [30, 0], [30, 2.5], [0, 2.5]]},
+    {"zone_id": "S-EG-A01", "zone_type": "bedroom", "level": "EG", "label": {"de": "Bewohnerzimmer A01"},
+     "polygon": [[0, 2.5], [5, 2.5], [5, 8], [0, 8]]},
+    {"zone_id": "S-EG-A02", "zone_type": "bedroom", "level": "EG", "label": {"de": "Bewohnerzimmer A02"},
+     "polygon": [[5, 2.5], [10, 2.5], [10, 8], [5, 8]]},
+    {"zone_id": "S-EG-SPEISE", "zone_type": "room", "level": "EG", "label": {"de": "Speisesaal"},
+     "polygon": [[10, 2.5], [22, 2.5], [22, 12], [10, 12]]},
+    {"zone_id": "S-EG-BAD", "zone_type": "bathroom", "level": "EG", "label": {"de": "Pflegebad"},
+     "polygon": [[22, 2.5], [26, 2.5], [26, 8], [22, 8]]},
+    {"zone_id": "S-EG-AUSSEN", "zone_type": "outdoor", "level": "EG", "label": {"de": "Garten"},
+     "polygon": [[0, 12], [30, 12], [30, 25], [0, 25]]}
+  ],
+  "rules": [
+    {"rule_id": "z-01", "agent": "*", "zone": {"zone_type": "bedroom"}, "action": "enter", "effect": "deny",
+     "condition": {"when_present": ["residents"], "mode": ["night"]}},
+    {"rule_id": "z-02", "agent": "care_robot", "zone": {"zone_type": "bedroom"}, "action": "enter", "effect": "require",
+     "requirement": {"announce": true, "speed_max_mps": 0.4}},
+    {"rule_id": "z-03", "agent": "*", "zone": {"zone_type": "bedroom"}, "action": ["record_video", "record_audio"],
+     "effect": "deny", "absolute": true},
+    {"rule_id": "z-04", "agent": "*", "zone": {"zone_type": "bathroom"}, "action": ["record_video", "record_audio"],
+     "effect": "deny", "absolute": true},
+    {"rule_id": "s-01", "agent": "transport_robot", "zone": "S-EG-SPEISE", "action": "traverse", "effect": "require",
+     "condition": {"time": {"from": "11:30", "to": "13:30"}}, "requirement": {"speed_max_mps": 0.3, "announce": true}},
+    {"rule_id": "t-01", "agent": "teleoperator", "zone": "*", "action": "record_video", "effect": "require",
+     "requirement": {"notify": "pflege@example.org"}},
+    {"rule_id": "g-01", "agent": "drone", "zone": "*", "action": "enter", "effect": "deny", "absolute": true}
+  ],
+  "defaults": {
+    "enter": "allow", "traverse": "allow", "stop": "allow", "manipulate": "deny",
+    "record_video": "deny", "record_audio": "deny", "speak": "allow", "charge": "deny",
+    "use_lift": "deny", "open_door": "deny"
+  },
+  "responsible": {"role": "Pflegedienstleitung", "contact": "pflege@example.org"}
+}

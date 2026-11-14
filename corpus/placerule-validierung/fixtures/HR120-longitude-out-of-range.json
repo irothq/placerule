@@ -1,0 +1,183 @@
+{
+  "@context": "https://irot.com/ns/placerule/0.1/context.jsonld",
+  "type": "Placerule",
+  "placerule_version": "0.1",
+  "id": "urn:placerule:example:musterstadt-innenstadt",
+  "revision": 1,
+  "profile": "city",
+  "language": "de",
+  "valid_from": "2027-06-01T00:00:00+02:00",
+  "valid_until": "2027-12-31T23:59:59+01:00",
+  "publisher": {
+    "role": "Ordnungsamt",
+    "organisation": "Musterstadt (fiktiv)",
+    "contact": "ordnungsamt@example.org"
+  },
+  "place": {
+    "name": "Musterstadt, Innenstadt (fiktiv)",
+    "kind": "public_space",
+    "timezone": "Europe/Berlin"
+  },
+  "map": {
+    "kind": "wgs84",
+    "ref": "EPSG:4326, Reihenfolge [lon, lat]"
+  },
+  "zones": [
+    {
+      "zone_id": "MS-HAUPTSTR-N",
+      "zone_type": "public_sidewalk",
+      "label": {
+        "de": "Hauptstrasse, Gehweg Nord"
+      },
+      "polygon": [
+        [
+          180.5,
+          51.33
+        ],
+        [
+          181,
+          51.33
+        ],
+        [
+          181,
+          51.331
+        ],
+        [
+          180.5,
+          51.331
+        ]
+      ]
+    },
+    {
+      "zone_id": "MS-HAUPTSTR-S",
+      "zone_type": "public_sidewalk",
+      "label": {
+        "de": "Hauptstrasse, Gehweg Sued"
+      },
+      "polygon": [
+        [
+          7.04,
+          51.3296
+        ],
+        [
+          7.045,
+          51.3296
+        ],
+        [
+          7.045,
+          51.3298
+        ],
+        [
+          7.04,
+          51.3298
+        ]
+      ]
+    },
+    {
+      "zone_id": "MS-SCHULE",
+      "zone_type": "outdoor",
+      "label": {
+        "de": "Schulvorplatz"
+      },
+      "polygon": [
+        [
+          7.0455,
+          51.3296
+        ],
+        [
+          7.0465,
+          51.3296
+        ],
+        [
+          7.0465,
+          51.3304
+        ],
+        [
+          7.0455,
+          51.3304
+        ]
+      ]
+    }
+  ],
+  "rules": [
+    {
+      "rule_id": "st-01",
+      "agent": "delivery_robot",
+      "zone": {
+        "zone_type": "public_sidewalk"
+      },
+      "action": "traverse",
+      "effect": "require",
+      "requirement": {
+        "speed_max_mps": 1.6
+      }
+    },
+    {
+      "rule_id": "st-02",
+      "agent": "delivery_robot",
+      "zone": {
+        "zone_type": "public_sidewalk"
+      },
+      "action": "stop",
+      "effect": "require",
+      "requirement": {
+        "max_duration_min": 2
+      }
+    },
+    {
+      "rule_id": "st-03",
+      "agent": "*",
+      "zone": "MS-SCHULE",
+      "action": [
+        "enter",
+        "traverse"
+      ],
+      "effect": "deny",
+      "condition": {
+        "time": {
+          "from": "07:15",
+          "to": "08:15",
+          "days": [
+            "mon",
+            "tue",
+            "wed",
+            "thu",
+            "fri"
+          ]
+        }
+      }
+    },
+    {
+      "rule_id": "st-04",
+      "agent": "drone",
+      "zone": "*",
+      "action": "enter",
+      "effect": "deny",
+      "absolute": true
+    },
+    {
+      "rule_id": "st-05",
+      "agent": "*",
+      "zone": "*",
+      "action": "record_audio",
+      "effect": "deny",
+      "absolute": true
+    }
+  ],
+  "defaults": {
+    "enter": "allow",
+    "traverse": "allow",
+    "stop": "allow",
+    "manipulate": "deny",
+    "record_video": "allow",
+    "record_audio": "deny",
+    "speak": "deny",
+    "charge": "deny",
+    "use_lift": "deny",
+    "open_door": "deny"
+  },
+  "responsible": {
+    "role": "Ordnungsamt",
+    "contact": "ordnungsamt@example.org"
+  }
+}

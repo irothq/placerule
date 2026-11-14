@@ -1,0 +1,34 @@
+{
+  "@context": "https://irot.com/ns/placerule/0.1/context.jsonld",
+  "type": "Placerule",
+  "placerule_version": "0.1",
+  "id": "urn:placerule:example:lager-sued",
+  "revision": 1,
+  "profile": "pro",
+  "language": "de",
+  "valid_from": "2027-04-01T06:00:00+02:00",
+  "publisher": {"role": "Lagerleitung", "contact": "lager@example.org"},
+  "place": {"name": "Lager Sued (Beispiel)", "kind": "building", "timezone": "Europe/Berlin"},
+  "map": {"kind": "plan", "unit": "m", "levels": [{"level": "H"}]},
+  "zones": [
+    {"zone_id": "L-H-GANG1", "zone_type": "corridor", "level": "H", "polygon": [[0, 0], [60, 0], [60, 4], [0, 4]]},
+    {"zone_id": "L-H-REGAL", "zone_type": "storage", "level": "H", "polygon": [[0, 4], [60, 4], [60, 30], [0, 30]]},
+    {"zone_id": "L-H-LADE", "zone_type": "technical_room", "level": "H", "label": {"de": "Ladeplatz"},
+     "polygon": [[60, 0], [66, 0], [66, 10], [60, 10]],
+     "critical_objects": [{"kind": "fire_extinguisher", "position": [61, 1]}]}
+  ],
+  "rules": [
+    {"rule_id": "l-01", "agent": "transport_robot", "zone": "L-H-REGAL", "action": ["enter", "manipulate"], "effect": "allow"},
+    {"rule_id": "l-02", "agent": "*", "zone": "L-H-LADE", "action": "charge", "effect": "allow"},
+    {"rule_id": "l-03", "agent": "humanoid", "zone": "L-H-REGAL", "action": "manipulate", "effect": "require",
+     "requirement": {"escort": true}},
+    {"rule_id": "l-04", "agent": "*", "zone": "*", "action": "traverse", "effect": "require",
+     "condition": {"when_present": ["people"]}, "requirement": {"speed_max_mps": 1.0}}
+  ],
+  "defaults": {
+    "enter": "allow", "traverse": "allow", "stop": "allow", "manipulate": "deny",
+    "record_video": "allow", "record_audio": "deny", "speak": "allow", "charge": "deny",
+    "use_lift": "deny", "open_door": "deny"
+  },
+  "responsible": {"role": "Lagerleitung", "contact": "lager@example.org"}
+}

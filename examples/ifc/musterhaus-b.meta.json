@@ -1,0 +1,26 @@
+{
+  "id": "urn:placerule:example:musterhaus-b",
+  "revision": 1,
+  "language": "de",
+  "valid_from": "2027-01-01T00:00:00+01:00",
+  "publisher": {"role": "Betreiber", "organisation": "Musterhaus B (Beispiel)", "contact": "haustechnik@example.org"},
+  "place": {"name": "Musterhaus B (Beispiel)", "kind": "building", "timezone": "Europe/Berlin"},
+  "responsible": {"role": "Haustechnik", "contact": "haustechnik@example.org"},
+  "zone_extras": {
+    "B1-EG-004": {"critical_objects": [{"kind": "switchboard", "position": [15, 13]}]},
+    "B1-OG1-103": {"allowed_task_types": ["AB-CLEAN-BATH-01"]},
+    "B1-OG2-201": {"forbidden_task_types": ["AB-FLOOR-*"]}
+  },
+  "rules": [
+    {"rule_id": "cam-01", "agent": "*", "zone": {"zone_type": "patient_room"}, "action": ["record_video", "record_audio"],
+     "effect": "deny", "absolute": true},
+    {"rule_id": "cam-02", "agent": "*", "zone": {"zone_type": "room"}, "action": ["record_video", "record_audio"],
+     "effect": "deny", "absolute": true},
+    {"rule_id": "tech-01", "agent": "*", "zone": "B1-EG-004", "action": "enter", "effect": "deny", "absolute": true},
+    {"rule_id": "lift-01", "agent": "*", "zone": {"zone_type": "elevator"}, "action": "use_lift", "effect": "require",
+     "requirement": {"max_duration_min": 5}},
+    {"rule_id": "pz-01", "agent": "transport_robot", "zone": {"zone_type": "patient_room"}, "action": "enter",
+     "effect": "require", "requirement": {"escort": true}},
+    {"rule_id": "lobby-01", "agent": "*", "zone": "B1-EG-001", "action": "record_video", "effect": "allow"}
+  ]
+}

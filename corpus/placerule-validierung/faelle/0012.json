@@ -1,0 +1,48 @@
+{
+  "schema": "pruefstand/fall/v1",
+  "id": "placerule-validierung/2026/0012",
+  "art": "entscheidung",
+  "titel": "pro-lager: valid",
+  "beschreibung": "Validate the fixture document with SPEC 7 of Placerule 0.1.",
+  "eingabe": {
+    "aufgabe": "validate"
+  },
+  "dateien": [
+    {
+      "name": "placerule",
+      "pfad": "pro-lager.json",
+      "sha256": "3b89f227c4f98fd6ff646f424cb9c98ee4c94e368545045cdd9d2aaacd2d0bb7"
+    }
+  ],
+  "erwartet": {
+    "valid": {
+      "exakt": true
+    },
+    "fehlercodes": {
+      "menge": []
+    },
+    "warncodes": {
+      "menge": [
+        "W201"
+      ]
+    }
+  },
+  "rechtsgrundlage": [
+    {
+      "fundstelle": "Placerule 0.1, SPEC.md section 7",
+      "abgerufen": "2026-11-12"
+    }
+  ],
+  "gueltig_ab": "2026-11-12",
+  "status": "entwurf",
+  "herkunft": {
+    "erzeugt": "hand",
+    "quelle": "examples/valid/pro-lager.json",
+    "erzeugt_am": "2026-11-12"
+  },
+  "tags": [
+    "placerule",
+    "validierung",
+    "valid"
+  ]
+}

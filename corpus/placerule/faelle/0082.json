@@ -1,0 +1,54 @@
+{
+  "schema": "pruefstand/fall/v1",
+  "id": "placerule/2026/0082",
+  "art": "entscheidung",
+  "titel": "F09: cleaning_robot charge flur (light-familie-de)",
+  "beschreibung": "Decision table case F09 of Placerule 0.1 (examples/decisions.json).",
+  "eingabe": {
+    "anfrage": {
+      "agent": "cleaning_robot",
+      "zone": "flur",
+      "action": "charge",
+      "at": "2027-03-10T14:03:00+01:00"
+    }
+  },
+  "dateien": [
+    {
+      "name": "placerule",
+      "pfad": "light-familie-de.json",
+      "sha256": "953f36488b6d4d6104386fbc935d8327ad9db9a033f22834751f38cabecd3ce8"
+    }
+  ],
+  "erwartet": {
+    "effect": {
+      "exakt": "allow"
+    },
+    "rule_id": {
+      "exakt": "6"
+    },
+    "reason": {
+      "exakt": "rule"
+    },
+    "source": {
+      "exakt": "placerule"
+    }
+  },
+  "rechtsgrundlage": [
+    {
+      "fundstelle": "Placerule 0.1, SPEC.md section 4.1 and 5",
+      "abgerufen": "2026-11-06"
+    }
+  ],
+  "gueltig_ab": "2026-11-06",
+  "status": "entwurf",
+  "herkunft": {
+    "erzeugt": "hand",
+    "quelle": "examples/decisions.json#F09",
+    "erzeugt_am": "2026-11-06"
+  },
+  "tags": [
+    "placerule",
+    "light-familie-de",
+    "rule"
+  ]
+}

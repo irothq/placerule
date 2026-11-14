@@ -1,0 +1,54 @@
+{
+  "schema": "pruefstand/fall/v1",
+  "id": "placerule/2026/0107",
+  "art": "entscheidung",
+  "titel": "P03: cleaning_robot speak salon (light-piso-es)",
+  "beschreibung": "Decision table case P03 of Placerule 0.1 (examples/decisions.json).",
+  "eingabe": {
+    "anfrage": {
+      "agent": "cleaning_robot",
+      "zone": "salon",
+      "action": "speak",
+      "at": "2027-05-10T08:00:00+02:00"
+    }
+  },
+  "dateien": [
+    {
+      "name": "placerule",
+      "pfad": "light-piso-es.json",
+      "sha256": "a00a9bfb3991a85b6ea8f6f13fbb7c3b646c1ef2a2f81773cba6580ec2878e57"
+    }
+  ],
+  "erwartet": {
+    "effect": {
+      "exakt": "deny"
+    },
+    "rule_id": {
+      "exakt": "3"
+    },
+    "reason": {
+      "exakt": "rule"
+    },
+    "source": {
+      "exakt": "placerule"
+    }
+  },
+  "rechtsgrundlage": [
+    {
+      "fundstelle": "Placerule 0.1, SPEC.md section 4.1 and 5",
+      "abgerufen": "2026-11-06"
+    }
+  ],
+  "gueltig_ab": "2026-11-06",
+  "status": "entwurf",
+  "herkunft": {
+    "erzeugt": "hand",
+    "quelle": "examples/decisions.json#P03",
+    "erzeugt_am": "2026-11-06"
+  },
+  "tags": [
+    "placerule",
+    "light-piso-es",
+    "rule"
+  ]
+}

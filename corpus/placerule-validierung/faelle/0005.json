@@ -1,0 +1,46 @@
+{
+  "schema": "pruefstand/fall/v1",
+  "id": "placerule-validierung/2026/0005",
+  "art": "entscheidung",
+  "titel": "light-familie-de: valid",
+  "beschreibung": "Validate the fixture document with SPEC 7 of Placerule 0.1.",
+  "eingabe": {
+    "aufgabe": "validate"
+  },
+  "dateien": [
+    {
+      "name": "placerule",
+      "pfad": "light-familie-de.json",
+      "sha256": "953f36488b6d4d6104386fbc935d8327ad9db9a033f22834751f38cabecd3ce8"
+    }
+  ],
+  "erwartet": {
+    "valid": {
+      "exakt": true
+    },
+    "fehlercodes": {
+      "menge": []
+    },
+    "warncodes": {
+      "menge": []
+    }
+  },
+  "rechtsgrundlage": [
+    {
+      "fundstelle": "Placerule 0.1, SPEC.md section 7",
+      "abgerufen": "2026-11-12"
+    }
+  ],
+  "gueltig_ab": "2026-11-12",
+  "status": "entwurf",
+  "herkunft": {
+    "erzeugt": "hand",
+    "quelle": "examples/valid/light-familie-de.json",
+    "erzeugt_am": "2026-11-12"
+  },
+  "tags": [
+    "placerule",
+    "validierung",
+    "valid"
+  ]
+}

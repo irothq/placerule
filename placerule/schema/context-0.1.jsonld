@@ -1,0 +1,29 @@
+{
+  "@context": {
+    "@version": 1.1,
+    "@vocab": "https://irot.com/ns/placerule/0.1#",
+    "hr": "https://irot.com/ns/placerule/0.1#",
+    "ab": "https://irot.com/ns/aufgabenblatt/",
+    "xsd": "http://www.w3.org/2001/XMLSchema#",
+    "id": "@id",
+    "type": "@type",
+    "Placerule": "hr:Placerule",
+    "valid_from": {"@id": "hr:valid_from", "@type": "xsd:dateTime"},
+    "valid_until": {"@id": "hr:valid_until", "@type": "xsd:dateTime"},
+    "signed_at": {"@id": "hr:signed_at", "@type": "xsd:dateTime"},
+    "revision": {"@id": "hr:revision", "@type": "xsd:integer"},
+    "label": {"@id": "hr:label", "@container": "@language"},
+    "zones": {"@id": "hr:zone", "@container": "@set"},
+    "rules": {"@id": "hr:rule", "@container": "@list"},
+    "polygon": {"@id": "hr:polygon", "@container": "@list"},
+    "position": {"@id": "hr:position", "@container": "@list"},
+    "zone_type": {"@id": "hr:zone_type", "@type": "@vocab"},
+    "agent": {"@id": "hr:agent", "@type": "@vocab"},
+    "action": {"@id": "hr:action", "@type": "@vocab"},
+    "effect": {"@id": "hr:effect", "@type": "@vocab"},
+    "allowed_task_types": {"@id": "hr:allowed_task_type", "@container": "@set"},
+    "forbidden_task_types": {"@id": "hr:forbidden_task_type", "@container": "@set"},
+    "public_key_jwk": {"@id": "hr:public_key_jwk", "@type": "@json"},
+    "defaults": {"@id": "hr:defaults", "@type": "@json"}
+  }
+}

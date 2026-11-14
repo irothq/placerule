@@ -1,0 +1,31 @@
+{
+  "@context": "https://irot.com/ns/placerule/0.1/context.jsonld",
+  "type": "Placerule",
+  "placerule_version": "0.1",
+  "id": "urn:placerule:example:musterstadt-park",
+  "revision": 1,
+  "profile": "city",
+  "language": "en",
+  "valid_from": "2027-04-01T00:00:00+02:00",
+  "publisher": {"role": "Parks department", "organisation": "Musterstadt (fictional)", "contact": "parks@example.org"},
+  "place": {"name": "Musterstadt city park (fictional)", "kind": "public_space", "timezone": "Europe/Berlin"},
+  "map": {"kind": "wgs84"},
+  "zones": [
+    {"zone_id": "MS-PARK", "zone_type": "outdoor", "polygon": [[7.0300, 51.3200], [7.0350, 51.3200], [7.0350, 51.3230], [7.0300, 51.3230]]},
+    {"zone_id": "MS-PARK-SPIEL", "zone_type": "outdoor", "label": {"en": "Playground"},
+     "polygon": [[7.0310, 51.3210], [7.0320, 51.3210], [7.0320, 51.3215], [7.0310, 51.3215]]}
+  ],
+  "rules": [
+    {"rule_id": "p-01", "agent": "*", "zone": "MS-PARK-SPIEL", "action": ["enter", "record_video"], "effect": "deny", "absolute": true},
+    {"rule_id": "p-02", "agent": "cleaning_robot", "zone": "MS-PARK", "action": "enter", "effect": "allow",
+     "condition": {"time": {"from": "05:00", "to": "08:00"}}},
+    {"rule_id": "p-03", "agent": "cleaning_robot", "zone": "MS-PARK", "action": "enter", "effect": "deny",
+     "condition": {"time": {"from": "08:00", "to": "05:00"}}}
+  ],
+  "defaults": {
+    "enter": "allow", "traverse": "allow", "stop": "allow", "manipulate": "deny",
+    "record_video": "deny", "record_audio": "deny", "speak": "deny", "charge": "deny",
+    "use_lift": "deny", "open_door": "deny"
+  },
+  "responsible": {"role": "Parks department", "contact": "parks@example.org"}
+}

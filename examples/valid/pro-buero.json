@@ -1,0 +1,36 @@
+{
+  "@context": "https://irot.com/ns/placerule/0.1/context.jsonld",
+  "type": "Placerule",
+  "placerule_version": "0.1",
+  "id": "urn:placerule:example:buero-nord",
+  "revision": 2,
+  "profile": "pro",
+  "language": "en",
+  "valid_from": "2027-01-15T08:00:00+01:00",
+  "publisher": {"role": "Facility management", "contact": "facility@example.org"},
+  "place": {"name": "Office North (example)", "kind": "building", "timezone": "Europe/Berlin"},
+  "map": {"kind": "plan", "unit": "m", "levels": [{"level": "L0"}, {"level": "L1"}]},
+  "zones": [
+    {"zone_id": "B-L0-ENTRY", "zone_type": "reception", "level": "L0", "polygon": [[0, 0], [10, 0], [10, 8], [0, 8]]},
+    {"zone_id": "B-L0-POST", "zone_type": "storage", "level": "L0", "label": {"en": "Mail room"},
+     "polygon": [[10, 0], [14, 0], [14, 8], [10, 8]]},
+    {"zone_id": "B-L1-OPEN", "zone_type": "office", "level": "L1", "polygon": [[0, 0], [30, 0], [30, 15], [0, 15]]},
+    {"zone_id": "B-L1-SERVER", "zone_type": "technical_room", "level": "L1", "polygon": [[30, 0], [34, 0], [34, 6], [30, 6]],
+     "critical_objects": [{"kind": "switchboard", "position": [33, 1]}]}
+  ],
+  "rules": [
+    {"rule_id": "d-01", "agent": "delivery_robot", "zone": "*", "action": "enter", "effect": "deny"},
+    {"rule_id": "d-02", "agent": "delivery_robot", "zone": "B-L0-ENTRY", "action": ["enter", "stop"], "effect": "allow"},
+    {"rule_id": "d-03", "agent": "transport_robot", "zone": "B-L0-POST", "action": ["enter", "manipulate"], "effect": "allow"},
+    {"rule_id": "o-01", "agent": "*", "zone": {"zone_type": "office"}, "action": "record_audio", "effect": "deny", "absolute": true},
+    {"rule_id": "o-02", "agent": "cleaning_robot", "zone": {"zone_type": "office"}, "action": "enter", "effect": "deny",
+     "condition": {"time": {"from": "07:00", "to": "19:00", "days": ["mon", "tue", "wed", "thu", "fri"]}}},
+    {"rule_id": "s-01", "agent": "*", "zone": "B-L1-SERVER", "action": "enter", "effect": "deny", "absolute": true}
+  ],
+  "defaults": {
+    "enter": "allow", "traverse": "allow", "stop": "allow", "manipulate": "deny",
+    "record_video": "deny", "record_audio": "deny", "speak": "deny", "charge": "deny",
+    "use_lift": "allow", "open_door": "deny"
+  },
+  "responsible": {"role": "Facility management", "contact": "facility@example.org"}
+}

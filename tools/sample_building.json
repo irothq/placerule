@@ -1,0 +1,47 @@
+{
+  "description": "Input of tools/make_sample_ifc.py and, at the same time, the hand-written expectation of the IFC importer test. Coordinates in the table are metres; the IFC file is written in millimetres on purpose. 'expected_polygon' is the footprint in world coordinates, worked out by hand (rotation included).",
+  "project": "Musterhaus B (Beispiel)",
+  "storeys": [
+    {"name": "EG", "elevation_m": 0.0, "spaces": [
+      {"name": "001", "long_name": "Lobby", "rect": [0, 0, 20, 10], "expected_type": "lobby",
+       "expected_polygon": [[0, 0], [20, 0], [20, 10], [0, 10]]},
+      {"name": "002", "long_name": "Rezeption", "rect": [20, 0, 6, 10], "expected_type": "reception",
+       "expected_polygon": [[20, 0], [26, 0], [26, 10], [20, 10]]},
+      {"name": "003", "long_name": "Küche", "poly": [[0, 10], [12, 10], [12, 20], [6, 20], [6, 16], [0, 16]], "expected_type": "kitchen",
+       "expected_polygon": [[0, 10], [12, 10], [12, 20], [6, 20], [6, 16], [0, 16]]},
+      {"name": "004", "long_name": "Technikraum", "rect": [12, 10, 6, 6], "expected_type": "technical_room",
+       "expected_polygon": [[12, 10], [18, 10], [18, 16], [12, 16]]},
+      {"name": "005", "long_name": "Aufzug", "rect": [18, 10, 3, 3], "expected_type": "elevator",
+       "expected_polygon": [[18, 10], [21, 10], [21, 13], [18, 13]]},
+      {"name": "006", "long_name": "Treppenhaus", "rect": [21, 10, 5, 5], "expected_type": "stairs",
+       "expected_polygon": [[21, 10], [26, 10], [26, 15], [21, 15]]}
+    ]},
+    {"name": "OG1", "elevation_m": 3.2, "spaces": [
+      {"name": "100", "long_name": "Flur", "rect": [0, 0, 26, 3], "expected_type": "corridor",
+       "expected_polygon": [[0, 0], [26, 0], [26, 3], [0, 3]]},
+      {"name": "101", "long_name": "Zimmer 101", "rect": [0, 3, 6, 7], "expected_type": "room",
+       "expected_polygon": [[0, 3], [6, 3], [6, 10], [0, 10]]},
+      {"name": "102", "long_name": "Zimmer 102", "rect": [6, 3, 6, 7], "expected_type": "room",
+       "expected_polygon": [[6, 3], [12, 3], [12, 10], [6, 10]]},
+      {"name": "103", "long_name": "WC Gäste", "rect": [12, 3, 4, 7], "expected_type": "bathroom",
+       "expected_polygon": [[12, 3], [16, 3], [16, 10], [12, 10]]},
+      {"name": "105", "long_name": "Aufzug", "rect": [18, 3, 3, 3], "expected_type": "elevator",
+       "expected_polygon": [[18, 3], [21, 3], [21, 6], [18, 6]]},
+      {"name": "106", "long_name": "Lager", "rect": [21, 3, 5, 7], "expected_type": "storage",
+       "expected_polygon": [[21, 3], [26, 3], [26, 10], [21, 10]]}
+    ]},
+    {"name": "OG2", "elevation_m": 6.4, "spaces": [
+      {"name": "200", "long_name": "Flur", "rect": [0, 0, 24, 3], "expected_type": "corridor",
+       "expected_polygon": [[0, 0], [24, 0], [24, 3], [0, 3]]},
+      {"name": "201", "long_name": "Patientenzimmer 201", "rect": [0, 3, 8, 7], "expected_type": "patient_room",
+       "expected_polygon": [[0, 3], [8, 3], [8, 10], [0, 10]]},
+      {"name": "202", "long_name": "Behandlung", "rect": [8, 3, 8, 7], "expected_type": "treatment_room",
+       "expected_polygon": [[8, 3], [16, 3], [16, 10], [8, 10]]},
+      {"name": "210", "long_name": "Büro Stationsleitung", "local_rect": [0, 0, 4, 6], "placement": {"x": 30, "y": 0, "rot_deg": 90},
+       "expected_type": "office",
+       "expected_polygon": [[30, 0], [30, 4], [24, 4], [24, 0]]},
+      {"name": "211", "long_name": "Raum X17", "rect": [16, 3, 4, 7], "expected_type": "room", "expected_unmapped": true,
+       "expected_polygon": [[16, 3], [20, 3], [20, 10], [16, 10]]}
+    ]}
+  ]
+}

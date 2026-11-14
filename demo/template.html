@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Placerule Light</title>
+<style>
+:root {
+  --bg: #fafaf7; --fg: #1d1d1b; --muted: #5c5c57; --line: #d8d8d0; --panel: #ffffff;
+  --accent: #1f5f8b; --accent-fg: #ffffff; --warn: #8a4b00; --zone: rgba(31, 95, 139, 0.18); --zone-line: #1f5f8b;
+  --sel: rgba(200, 120, 0, 0.30);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #171716; --fg: #ecece6; --muted: #a5a59c; --line: #3a3a36; --panel: #20201e;
+    --accent: #6fb0dd; --accent-fg: #0d1a24; --warn: #f0b060; --zone: rgba(111, 176, 221, 0.20); --zone-line: #6fb0dd;
+    --sel: rgba(240, 176, 96, 0.30);
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+main { max-width: 980px; margin: 0 auto; padding: 24px 16px 48px; }
+h1 { font-size: 1.6rem; margin: 0 0 4px; }
+h2 { font-size: 1.1rem; margin: 28px 0 8px; }
+p.lead { color: var(--muted); margin: 0 0 16px; }
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+label { display: block; font-size: 0.9rem; color: var(--muted); }
+input, select, textarea { width: 100%; font: inherit; color: var(--fg); background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 6px 8px; }
+textarea { min-height: 150px; }
+button { font: inherit; border: 1px solid var(--accent); background: var(--accent); color: var(--accent-fg); border-radius: 6px; padding: 6px 14px; cursor: pointer; }
+button.secondary { background: transparent; color: var(--accent); }
+.rooms { width: 100%; border-collapse: collapse; }
+.rooms td { padding: 4px 4px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+.rooms tr.selected td { background: var(--sel); }
+@media (max-width: 600px) {
+  .rooms, .rooms tbody { display: block; }
+  .rooms tr { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 6px 0; border-bottom: 1px solid var(--line); }
+  .rooms tr.selected { background: var(--sel); }
+  .rooms td { border: 0; }
+}
+.canvas-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 6px; background: var(--panel); }
+canvas { display: block; touch-action: none; }
+pre { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 12px; overflow: auto; max-height: 420px; font-size: 0.8rem; }
+.warn { color: var(--warn); }
+.row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin: 8px 0; }
+footer { margin-top: 40px; color: var(--muted); font-size: 0.85rem; border-top: 1px solid var(--line); padding-top: 12px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Placerule Light</h1>
+  <p class="lead">Regeln für Roboter in der eigenen Wohnung: Räume zeichnen, Regeln in Sätzen schreiben, Datei erzeugen. Alles bleibt in diesem Browser.</p>
+
+  <h2>1. Wohnung</h2>
+  <div class="grid">
+    <div><label for="place">Name</label><input id="place" value="Wohnung Muster"></div>
+    <div><label for="contact">Kontakt (Postfach)</label><input id="contact" value="familie@example.org"></div>
+    <div><label for="lang">Sprache der Sätze</label>
+      <select id="lang"><option value="de">Deutsch</option><option value="en">English</option><option value="es">Español</option></select></div>
+    <div><label for="from">Gültig ab</label><input id="from" type="date" value="2027-01-01"></div>
+  </div>
+
+  <h2>2. Räume</h2>
+  <p class="lead">Raum wählen, dann im Raster ein Rechteck ziehen (1 Kästchen = 0,5 m).</p>
+  <table class="rooms" id="rooms"></table>
+  <div class="row"><input id="newroom" placeholder="Neuer Raum, z. B. Kinderzimmer" style="max-width:320px"><button class="secondary" id="addroom">Raum hinzufügen</button></div>
+  <div class="canvas-wrap"><canvas id="plan" width="640" height="480" aria-label="Grundriss-Raster"></canvas></div>
+
+  <h2>3. Regeln in Sätzen</h2>
+  <p class="lead">Ein Satz pro Zeile. Höchstens 10 Regeln.</p>
+  <textarea id="sentences"></textarea>
+  <div class="row"><button class="secondary" id="sample">Beispielsätze</button><button id="build">Placerule erzeugen</button><button class="secondary" id="download" disabled>Datei speichern</button></div>
+
+  <h2>4. Ergebnis</h2>
+  <div id="notes"></div>
+  <pre id="out">Noch nichts erzeugt.</pre>
+  <p class="lead">Prüfen: <code>placerule validate placerule.json</code></p>
+
+  <footer>Ein Produkt von irot · © 2026 irot</footer>
+</main>
+<script>
+const ZONE_KEYWORDS = /*KEYWORDS*/;
+</script>
+<script>
+/*NL_JS*/
+</script>
+<script>
+(() => {
+  const CELL = 16, RES = 0.5, COLS = 40, ROWS = 30;
+  const TYPES = ZONE_KEYWORDS.map(([t]) => t);
+  const state = {
+    rooms: [
+      { name: "Flur", polygon: [[0, 0], [10, 0], [10, 1.5], [0, 1.5]] },
+      { name: "Wohnzimmer", polygon: [[0, 1.5], [6, 1.5], [6, 7], [0, 7]] },
+      { name: "Küche", polygon: [[6, 1.5], [10, 1.5], [10, 5], [6, 5]] },
+      { name: "Kinderzimmer", polygon: [[0, 7], [4, 7], [4, 11], [0, 11]] },
+      { name: "Schlafzimmer", polygon: [[4, 7], [8, 7], [8, 11], [4, 11]] },
+      { name: "Bad", polygon: [[8, 7], [10, 7], [10, 11], [8, 11]] },
+    ],
+    selected: 0, lastDoc: null,
+  };
+  const SAMPLES = {
+    de: ["Kein Roboter darf nachts ins Kinderzimmer.", "Im Bad wird nie gefilmt.",
+         "Der Saugroboter darf das Wohnzimmer nur zwischen 9 und 17 Uhr betreten.", "Keine Kamera, wenn Kinder da sind.",
+         "In der Küche nichts anfassen.", "Der Saugroboter darf im Flur laden."],
+    en: ["No robot may enter the Schlafzimmer at night.", "The vacuum may record video in the Wohnzimmer when nobody is home."],
+    es: ["Ningún robot puede entrar en el Bad.", "La aspiradora no puede hablar por la noche."],
+  };
+  const $ = (id) => document.getElementById(id);
+  const canvas = $("plan"), ctx = canvas.getContext("2d");
+  state.rooms.forEach((r) => (r.zone_type = PlaceruleNL.guessZoneType(r.name, ZONE_KEYWORDS) || "room"));
+
+  function css(name) { return getComputedStyle(document.documentElement).getPropertyValue(name).trim(); }
+
+  function renderRooms() {
+    const t = $("rooms");
+    t.innerHTML = "";
+    state.rooms.forEach((r, i) => {
+      const tr = document.createElement("tr");
+      if (i === state.selected) tr.className = "selected";
+      const name = document.createElement("td"); name.textContent = r.name;
+      const typeTd = document.createElement("td");
+      const sel = document.createElement("select");
+      sel.setAttribute("aria-label", "Raumart " + r.name);
+      TYPES.forEach((ty) => { const o = document.createElement("option"); o.value = o.textContent = ty; sel.appendChild(o); });
+      sel.value = r.zone_type;
+      sel.onchange = () => { r.zone_type = sel.value; };
+      typeTd.appendChild(sel);
+      const geo = document.createElement("td"); geo.textContent = r.polygon ? "gezeichnet" : "noch nicht gezeichnet";
+      if (!r.polygon) geo.className = "warn";
+      const act = document.createElement("td");
+      const pick = document.createElement("button"); pick.className = "secondary"; pick.textContent = "Zeichnen";
+      pick.onclick = () => { state.selected = i; renderRooms(); draw(); };
+      const del = document.createElement("button"); del.className = "secondary"; del.textContent = "Entfernen";
+      del.onclick = () => { state.rooms.splice(i, 1); state.selected = Math.max(0, Math.min(state.selected, state.rooms.length - 1)); renderRooms(); draw(); };
+      act.append(pick, " ", del);
+      tr.append(name, typeTd, geo, act);
+      t.appendChild(tr);
+    });
+  }
+
+  // map y grows upwards; canvas y grows downwards
+  const toPx = ([x, y]) => [x / RES * CELL, canvas.height - y / RES * CELL];
+  let drag = null;
+
+  function draw() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.strokeStyle = css("--line"); ctx.lineWidth = 1;
+    for (let c = 0; c <= COLS; c++) { ctx.beginPath(); ctx.moveTo(c * CELL + 0.5, 0); ctx.lineTo(c * CELL + 0.5, canvas.height); ctx.stroke(); }
+    for (let r = 0; r <= ROWS; r++) { ctx.beginPath(); ctx.moveTo(0, r * CELL + 0.5); ctx.lineTo(canvas.width, r * CELL + 0.5); ctx.stroke(); }
+    state.rooms.forEach((room, i) => {
+      if (!room.polygon) return;
+      ctx.beginPath();
+      room.polygon.forEach((p, k) => { const [x, y] = toPx(p); k ? ctx.lineTo(x, y) : ctx.moveTo(x, y); });
+      ctx.closePath();
+      ctx.fillStyle = i === state.selected ? css("--sel") : css("--zone"); ctx.fill();
+      ctx.strokeStyle = css("--zone-line"); ctx.lineWidth = 2; ctx.stroke();
+      const [x, y] = toPx(room.polygon[3] || room.polygon[0]);
+      ctx.fillStyle = css("--fg"); ctx.font = "13px system-ui, sans-serif"; ctx.fillText(room.name, x + 4, y + 16);
+    });
+    if (drag) {
+      ctx.strokeStyle = css("--warn"); ctx.lineWidth = 2;
+      ctx.strokeRect(Math.min(drag.x0, drag.x1) * CELL, Math.min(drag.y0, drag.y1) * CELL,
+        (Math.abs(drag.x1 - drag.x0) + 1) * CELL, (Math.abs(drag.y1 - drag.y0) + 1) * CELL);
+    }
+  }
+
+  function cellAt(ev) {
+    const rect = canvas.getBoundingClientRect();
+    const x = (ev.clientX - rect.left) * (canvas.width / rect.width), y = (ev.clientY - rect.top) * (canvas.height / rect.height);
+    return [Math.max(0, Math.min(COLS - 1, Math.floor(x / CELL))), Math.max(0, Math.min(ROWS - 1, Math.floor(y / CELL)))];
+  }
+  canvas.addEventListener("pointerdown", (ev) => { const [c, r] = cellAt(ev); drag = { x0: c, y0: r, x1: c, y1: r }; canvas.setPointerCapture(ev.pointerId); draw(); });
+  canvas.addEventListener("pointermove", (ev) => { if (!drag) return; const [c, r] = cellAt(ev); drag.x1 = c; drag.y1 = r; draw(); });
+  canvas.addEventListener("pointerup", () => {
+    if (!drag || !state.rooms[state.selected]) { drag = null; draw(); return; }
+    const c0 = Math.min(drag.x0, drag.x1), c1 = Math.max(drag.x0, drag.x1) + 1;
+    const r0 = Math.min(drag.y0, drag.y1), r1 = Math.max(drag.y0, drag.y1) + 1;
+    const x0 = c0 * RES, x1 = c1 * RES, yTop = (ROWS - r0) * RES, yBot = (ROWS - r1) * RES;
+    state.rooms[state.selected].polygon = [[x0, yBot], [x1, yBot], [x1, yTop], [x0, yTop]];
+    drag = null; renderRooms(); draw();
+  });
+
+  $("addroom").onclick = () => {
+    const name = $("newroom").value.trim();
+    if (!name) return;
+    state.rooms.push({ name, zone_type: PlaceruleNL.guessZoneType(name, ZONE_KEYWORDS) || "room", polygon: null });
+    state.selected = state.rooms.length - 1; $("newroom").value = ""; renderRooms(); draw();
+  };
+  $("sample").onclick = () => { $("sentences").value = SAMPLES[$("lang").value].join("\n"); };
+
+  function offsetFor(dateStr) {
+    const m = -new Date(dateStr + "T00:00:00").getTimezoneOffset();
+    const sign = m >= 0 ? "+" : "-", a = Math.abs(m);
+    return sign + String(Math.floor(a / 60)).padStart(2, "0") + ":" + String(a % 60).padStart(2, "0");
+  }
+
+  $("build").onclick = () => {
+    const notes = $("notes"); notes.innerHTML = "";
+    const missing = state.rooms.filter((r) => !r.polygon).map((r) => r.name);
+    const date = $("from").value || "2027-01-01";
+    const result = PlaceruleNL.buildDocument({
+      place_name: $("place").value, contact: $("contact").value, language: $("lang").value,
+      timezone: Intl.DateTimeFormat().resolvedOptions().timeZone || "Europe/Berlin",
+      valid_from: date + "T00:00:00" + offsetFor(date),
+      rooms: state.rooms.filter((r) => r.polygon),
+      sentences: $("sentences").value.split("\n"),
+    }, ZONE_KEYWORDS);
+    const add = (text) => { const p = document.createElement("p"); p.className = "warn"; p.textContent = text; notes.appendChild(p); };
+    if (missing.length) add("Ohne Zeichnung, nicht übernommen: " + missing.join(", "));
+    result.unparsed.forEach((u) => add("Nicht verstanden: «" + u.sentence + "» (" + u.reason + ")"));
+    if (result.too_many_rules) add("Mehr als 10 Regeln: Light erlaubt höchstens 10.");
+    state.lastDoc = result.doc;
+    $("out").textContent = JSON.stringify(result.doc, null, 2);
+    $("download").disabled = false;
+  };
+  $("download").onclick = () => {
+    if (!state.lastDoc) return;
+    const blob = new Blob([JSON.stringify(state.lastDoc, null, 2) + "\n"], { type: "application/json" });
+    const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "placerule.json"; a.click();
+    URL.revokeObjectURL(a.href);
+  };
+  renderRooms(); draw();
+})();
+</script>
+</body>
+</html>

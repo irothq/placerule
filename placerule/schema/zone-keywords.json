@@ -1,0 +1,20 @@
+{
+  "description": "Words that name a zone type (de, en, es), lowercase ASCII (ä→ae, ñ→n). Ordered: compound words end in generic parts (Patientenzimmer ends in zimmer), so specific types come first. A word matches a keyword if it equals, starts or ends with it. Used by the IFC importer and the Light demo.",
+  "zone_types": [
+    ["patient_room", ["patientenzimmer", "krankenzimmer", "patient"]],
+    ["treatment_room", ["behandlung", "untersuchung", "treatment"]],
+    ["bedroom", ["schlafzimmer", "bewohnerzimmer", "kinderzimmer", "bedroom", "dormitorio"]],
+    ["bathroom", ["bad", "wc", "toilette", "dusche", "sanitaer", "bathroom", "bano", "aseo"]],
+    ["kitchen", ["kueche", "kitchen", "cocina"]],
+    ["elevator", ["aufzug", "fahrstuhl", "lift", "elevator", "ascensor"]],
+    ["stairs", ["treppe", "stairs", "staircase", "escalera"]],
+    ["corridor", ["flur", "korridor", "gang", "corridor", "hallway", "pasillo"]],
+    ["lobby", ["lobby", "foyer", "eingangshalle", "vestibulo"]],
+    ["reception", ["rezeption", "empfang", "pforte", "reception", "recepcion"]],
+    ["technical_room", ["technik", "heizung", "server", "elektro", "hausanschluss", "technical"]],
+    ["storage", ["lager", "abstellraum", "archiv", "storage", "almacen"]],
+    ["office", ["buero", "stationszimmer", "besprechung", "office", "oficina"]],
+    ["outdoor", ["terrasse", "balkon", "garten", "hof", "outdoor", "garden", "jardin"]],
+    ["room", ["zimmer", "room", "habitacion", "salon"]]
+  ]
+}

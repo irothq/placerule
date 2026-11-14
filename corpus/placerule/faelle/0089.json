@@ -1,0 +1,54 @@
+{
+  "schema": "pruefstand/fall/v1",
+  "id": "placerule/2026/0089",
+  "art": "entscheidung",
+  "titel": "B05: transport_robot manipulate B-L0-POST (pro-buero)",
+  "beschreibung": "Decision table case B05 of Placerule 0.1 (examples/decisions.json).",
+  "eingabe": {
+    "anfrage": {
+      "agent": "transport_robot",
+      "zone": "B-L0-POST",
+      "action": "manipulate",
+      "at": "2027-03-10T10:00:00+01:00"
+    }
+  },
+  "dateien": [
+    {
+      "name": "placerule",
+      "pfad": "pro-buero.json",
+      "sha256": "e7aa3c65da10b12c5d4cc0863df72b5848e9442ab6fdac814620512ab1d6cf44"
+    }
+  ],
+  "erwartet": {
+    "effect": {
+      "exakt": "allow"
+    },
+    "rule_id": {
+      "exakt": "d-03"
+    },
+    "reason": {
+      "exakt": "rule"
+    },
+    "source": {
+      "exakt": "placerule"
+    }
+  },
+  "rechtsgrundlage": [
+    {
+      "fundstelle": "Placerule 0.1, SPEC.md section 4.1 and 5",
+      "abgerufen": "2026-11-06"
+    }
+  ],
+  "gueltig_ab": "2026-11-06",
+  "status": "entwurf",
+  "herkunft": {
+    "erzeugt": "hand",
+    "quelle": "examples/decisions.json#B05",
+    "erzeugt_am": "2026-11-06"
+  },
+  "tags": [
+    "placerule",
+    "pro-buero",
+    "rule"
+  ]
+}

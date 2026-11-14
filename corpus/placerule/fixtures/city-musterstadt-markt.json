@@ -1,0 +1,32 @@
+{
+  "@context": "https://irot.com/ns/placerule/0.1/context.jsonld",
+  "type": "Placerule",
+  "placerule_version": "0.1",
+  "id": "urn:placerule:example:musterstadt-markt",
+  "revision": 4,
+  "profile": "city",
+  "language": "de",
+  "valid_from": "2027-06-01T00:00:00+02:00",
+  "publisher": {"role": "Marktverwaltung", "organisation": "Musterstadt (fiktiv)", "contact": "markt@example.org"},
+  "place": {"name": "Musterstadt, Marktplatz (fiktiv)", "kind": "public_space", "timezone": "Europe/Berlin"},
+  "map": {"kind": "wgs84"},
+  "zones": [
+    {"zone_id": "MS-MARKT", "zone_type": "outdoor", "label": {"de": "Marktplatz"},
+     "polygon": [[7.0410, 51.3310], [7.0425, 51.3310], [7.0425, 51.3318], [7.0410, 51.3318]]},
+    {"zone_id": "MS-MARKT-RAND", "zone_type": "public_sidewalk",
+     "polygon": [[7.0408, 51.3308], [7.0427, 51.3308], [7.0427, 51.3309], [7.0408, 51.3309]]}
+  ],
+  "rules": [
+    {"rule_id": "m-01", "agent": "*", "zone": "MS-MARKT", "action": ["enter", "traverse"], "effect": "deny",
+     "condition": {"time": {"from": "06:00", "to": "14:00", "days": ["wed", "sat"]}}},
+    {"rule_id": "m-02", "agent": "*", "zone": "MS-MARKT", "action": ["enter", "traverse"], "effect": "deny",
+     "condition": {"mode": ["closed"]}},
+    {"rule_id": "m-03", "agent": "delivery_robot", "zone": "MS-MARKT-RAND", "action": "stop", "effect": "allow"}
+  ],
+  "defaults": {
+    "enter": "allow", "traverse": "allow", "stop": "deny", "manipulate": "deny",
+    "record_video": "deny", "record_audio": "deny", "speak": "deny", "charge": "deny",
+    "use_lift": "deny", "open_door": "deny"
+  },
+  "responsible": {"role": "Marktverwaltung", "contact": "markt@example.org"}
+}

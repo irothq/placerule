@@ -1,0 +1,7 @@
+{
+  "description": "Warnings each valid example must give (written by hand). Files not listed give none.",
+  "warnings": {
+    "pro-lager.json": ["W201"],
+    "city-musterstadt-innenstadt.json": ["W201"]
+  }
+}

@@ -1,0 +1,54 @@
+{
+  "schema": "pruefstand/fall/v1",
+  "id": "placerule/2026/0102",
+  "art": "entscheidung",
+  "titel": "M03: delivery_robot traverse MS-MARKT (city-musterstadt-markt)",
+  "beschreibung": "Decision table case M03 of Placerule 0.1 (examples/decisions.json).",
+  "eingabe": {
+    "anfrage": {
+      "agent": "delivery_robot",
+      "zone": "MS-MARKT",
+      "action": "traverse",
+      "at": "2027-06-10T10:00:00+02:00"
+    }
+  },
+  "dateien": [
+    {
+      "name": "placerule",
+      "pfad": "city-musterstadt-markt.json",
+      "sha256": "baf8c70645778f6b12e02efd78dd2ce21d26077b45ab232a3e95a0824943161f"
+    }
+  ],
+  "erwartet": {
+    "effect": {
+      "exakt": "deny"
+    },
+    "rule_id": {
+      "exakt": "m-02"
+    },
+    "reason": {
+      "exakt": "rule"
+    },
+    "source": {
+      "exakt": "placerule"
+    }
+  },
+  "rechtsgrundlage": [
+    {
+      "fundstelle": "Placerule 0.1, SPEC.md section 4.1 and 5",
+      "abgerufen": "2026-11-06"
+    }
+  ],
+  "gueltig_ab": "2026-11-06",
+  "status": "entwurf",
+  "herkunft": {
+    "erzeugt": "hand",
+    "quelle": "examples/decisions.json#M03",
+    "erzeugt_am": "2026-11-06"
+  },
+  "tags": [
+    "placerule",
+    "city-musterstadt-markt",
+    "rule"
+  ]
+}

@@ -1,0 +1,79 @@
+{
+  "schema": "pruefstand/korpus/v1",
+  "id": "placerule",
+  "version": "2026.11",
+  "titel": "Placerule 0.1: decisions of a reader (Entscheidungstabelle)",
+  "beschreibung": "Does an implementation decide like SPEC 4.1 and 5 of Placerule 0.1? Each case: one Placerule document (fixture) and one query; expected effect, deciding rule and reason.",
+  "sprache": "en",
+  "lizenz": "CC-BY-4.0",
+  "herausgeber": "irot Placerule",
+  "kriterium": {
+    "art": "alle"
+  },
+  "eingabe_schema": {
+    "type": "object",
+    "required": [
+      "anfrage"
+    ],
+    "additionalProperties": false,
+    "properties": {
+      "anfrage": {
+        "type": "object",
+        "required": [
+          "agent",
+          "zone",
+          "action",
+          "at"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "agent": {},
+          "zone": {},
+          "action": {},
+          "at": {},
+          "presence": {},
+          "mode": {},
+          "task": {},
+          "manufacturer": {},
+          "model": {}
+        }
+      }
+    }
+  },
+  "ausgabe_schema": {
+    "type": "object",
+    "required": [
+      "effect",
+      "rule_id",
+      "reason"
+    ],
+    "properties": {
+      "effect": {
+        "enum": [
+          "allow",
+          "deny",
+          "require",
+          "unregulated"
+        ]
+      },
+      "rule_id": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "reason": {
+        "type": "string"
+      },
+      "requirements": {
+        "type": "object"
+      },
+      "source": {
+        "enum": [
+          "placerule",
+          "fallback"
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,63 @@
+{
+  "@context": "https://irot.com/ns/placerule/0.1/context.jsonld",
+  "type": "Placerule",
+  "placerule_version": "0.1",
+  "id": "urn:placerule:example:klinik-station-2",
+  "revision": 1,
+  "profile": "pro",
+  "language": "de",
+  "valid_from": "2027-02-01T00:00:00+01:00",
+  "publisher": {"role": "Technische Leitung", "organisation": "Musterklinik (Beispiel)", "contact": "technik@example.org"},
+  "place": {"name": "Musterklinik, Station 2 (Beispiel)", "kind": "building", "timezone": "Europe/Berlin"},
+  "map": {
+    "kind": "ifc",
+    "ref": "musterklinik-haus-b.ifc",
+    "unit": "m",
+    "levels": [{"level": "E2", "label": {"de": "Ebene 2"}, "elevation_m": 7.5}]
+  },
+  "zones": [
+    {"zone_id": "K-E2-FLUR", "zone_type": "corridor", "level": "E2", "polygon": [[0, 0], [40, 0], [40, 3], [0, 3]],
+     "allowed_task_types": ["AB-FLOOR-*"]},
+    {"zone_id": "K-E2-201", "zone_type": "patient_room", "level": "E2", "label": {"de": "Patientenzimmer 201"},
+     "polygon": [[0, 3], [8, 3], [8, 10], [0, 10]],
+     "critical_objects": [{"kind": "oxygen", "position": [1, 9]}],
+     "forbidden_task_types": ["AB-FLOOR-*"]},
+    {"zone_id": "K-E2-202", "zone_type": "patient_room", "level": "E2", "label": {"de": "Patientenzimmer 202"},
+     "polygon": [[8, 3], [16, 3], [16, 10], [8, 10]],
+     "critical_objects": [{"kind": "oxygen", "position": [9, 9]}],
+     "forbidden_task_types": ["AB-FLOOR-*"]},
+    {"zone_id": "K-E2-BEH", "zone_type": "treatment_room", "level": "E2", "polygon": [[16, 3], [24, 3], [24, 10], [16, 10]]},
+    {"zone_id": "K-E2-STZ", "zone_type": "office", "level": "E2", "label": {"de": "Stationszimmer"},
+     "polygon": [[24, 3], [30, 3], [30, 10], [24, 10]]},
+    {"zone_id": "K-E2-MED", "zone_type": "storage", "level": "E2", "label": {"de": "Medikamentenraum"},
+     "polygon": [[30, 3], [34, 3], [34, 10], [30, 10]],
+     "critical_objects": [{"kind": "medication", "position": [32, 6]}]},
+    {"zone_id": "K-E2-AUFZUG", "zone_type": "elevator", "level": "E2", "polygon": [[34, 3], [37, 3], [37, 6], [34, 6]]}
+  ],
+  "rules": [
+    {"rule_id": "cam-01", "agent": "*", "zone": {"zone_type": "patient_room"}, "action": ["record_video", "record_audio"],
+     "effect": "deny", "absolute": true, "label": {"de": "Keine Aufnahmen in Patientenzimmern"}},
+    {"rule_id": "cam-02", "agent": "*", "zone": {"zone_type": "treatment_room"}, "action": ["record_video", "record_audio"],
+     "effect": "deny", "absolute": true},
+    {"rule_id": "pz-01", "agent": "transport_robot", "zone": {"zone_type": "patient_room"}, "action": "enter",
+     "effect": "require", "requirement": {"escort": true, "speed_max_mps": 0.3}},
+    {"rule_id": "pz-02", "agent": "care_robot", "zone": {"zone_type": "patient_room"}, "action": "enter", "effect": "allow"},
+    {"rule_id": "pz-03", "agent": "cleaning_robot", "zone": {"zone_type": "patient_room"}, "action": "enter", "effect": "deny",
+     "condition": {"when_present": ["patients"]}},
+    {"rule_id": "med-01", "agent": "*", "zone": "K-E2-MED", "action": "enter", "effect": "deny"},
+    {"rule_id": "med-02", "agent": "transport_robot", "zone": "K-E2-MED", "action": "enter", "effect": "require",
+     "requirement": {"escort": true, "notify": "station2@example.org"}},
+    {"rule_id": "med-03", "agent": "*", "zone": "K-E2-MED", "action": "manipulate", "effect": "deny", "absolute": true},
+    {"rule_id": "nacht-01", "agent": "*", "zone": "*", "action": "speak", "effect": "deny",
+     "condition": {"time": {"from": "21:00", "to": "07:00"}}},
+    {"rule_id": "lift-01", "agent": "*", "zone": "K-E2-AUFZUG", "action": "use_lift", "effect": "allow"},
+    {"rule_id": "lift-02", "agent": "*", "zone": "*", "action": "use_lift", "effect": "deny", "absolute": true,
+     "condition": {"mode": ["emergency"]}}
+  ],
+  "defaults": {
+    "enter": "allow", "traverse": "allow", "stop": "allow", "manipulate": "deny",
+    "record_video": "deny", "record_audio": "deny", "speak": "allow", "charge": "deny",
+    "use_lift": "deny", "open_door": "deny"
+  },
+  "responsible": {"role": "Stationsleitung", "contact": "station2@example.org"}
+}

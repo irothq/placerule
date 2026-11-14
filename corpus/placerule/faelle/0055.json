@@ -1,0 +1,54 @@
+{
+  "schema": "pruefstand/fall/v1",
+  "id": "placerule/2026/0055",
+  "art": "entscheidung",
+  "titel": "K02: care_robot enter K-E2-201 (pro-klinik-station)",
+  "beschreibung": "Decision table case K02 of Placerule 0.1 (examples/decisions.json).",
+  "eingabe": {
+    "anfrage": {
+      "agent": "care_robot",
+      "zone": "K-E2-201",
+      "action": "enter",
+      "at": "2027-03-10T14:03:00+01:00"
+    }
+  },
+  "dateien": [
+    {
+      "name": "placerule",
+      "pfad": "pro-klinik-station.json",
+      "sha256": "af0b080a0b17c43d07f89f9b4218f1d72a7702460fddb70f709223f41fe0f3d7"
+    }
+  ],
+  "erwartet": {
+    "effect": {
+      "exakt": "allow"
+    },
+    "rule_id": {
+      "exakt": "pz-02"
+    },
+    "reason": {
+      "exakt": "rule"
+    },
+    "source": {
+      "exakt": "placerule"
+    }
+  },
+  "rechtsgrundlage": [
+    {
+      "fundstelle": "Placerule 0.1, SPEC.md section 4.1 and 5",
+      "abgerufen": "2026-11-06"
+    }
+  ],
+  "gueltig_ab": "2026-11-06",
+  "status": "entwurf",
+  "herkunft": {
+    "erzeugt": "hand",
+    "quelle": "examples/decisions.json#K02",
+    "erzeugt_am": "2026-11-06"
+  },
+  "tags": [
+    "placerule",
+    "pro-klinik-station",
+    "rule"
+  ]
+}

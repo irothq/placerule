@@ -1,0 +1,22 @@
+version = 1
+SPDX-PackageName = "Placerule"
+SPDX-PackageSupplier = "irot"
+
+# Code, tests, tooling, ROS package and demo: Apache-2.0 (Python and JavaScript files also carry an SPDX header).
+[[annotations]]
+path = "**"
+precedence = "closest"
+SPDX-FileCopyrightText = "2026 irot"
+SPDX-License-Identifier = "Apache-2.0"
+
+# Specification, schema, JSON-LD context, zone keyword list, corpora, examples and documentation: CC BY 4.0.
+[[annotations]]
+path = [
+  "*.md",
+  "placerule/schema/**",
+  "corpus/**",
+  "examples/**",
+]
+precedence = "closest"
+SPDX-FileCopyrightText = "2026 irot"
+SPDX-License-Identifier = "CC-BY-4.0"

@@ -1,0 +1,259 @@
+{
+  "@context": "https://irot.com/ns/placerule/0.1/context.jsonld",
+  "type": "Placerule",
+  "placerule_version": "0.1",
+  "id": "urn:placerule:example:familie-muster",
+  "revision": 1,
+  "profile": "light",
+  "language": "de",
+  "valid_from": "2027-01-01T00:00:00+01:00",
+  "publisher": {
+    "role": "Bewohner",
+    "contact": "familie@example.org"
+  },
+  "place": {
+    "name": "Wohnung Muster (Beispiel)",
+    "kind": "home",
+    "timezone": "Europe/Berlin"
+  },
+  "map": {
+    "kind": "ifc",
+    "ref": "Handskizze, 1 Kaestchen = 1 m",
+    "unit": "m"
+  },
+  "zones": [
+    {
+      "zone_id": "flur",
+      "zone_type": "corridor",
+      "polygon": [
+        [
+          0,
+          0
+        ],
+        [
+          10,
+          0
+        ],
+        [
+          10,
+          1.5
+        ],
+        [
+          0,
+          1.5
+        ]
+      ]
+    },
+    {
+      "zone_id": "wohnen",
+      "zone_type": "room",
+      "polygon": [
+        [
+          0,
+          1.5
+        ],
+        [
+          6,
+          1.5
+        ],
+        [
+          6,
+          7
+        ],
+        [
+          0,
+          7
+        ]
+      ]
+    },
+    {
+      "zone_id": "kueche",
+      "zone_type": "kitchen",
+      "polygon": [
+        [
+          6,
+          1.5
+        ],
+        [
+          10,
+          1.5
+        ],
+        [
+          10,
+          5
+        ],
+        [
+          6,
+          5
+        ]
+      ],
+      "critical_objects": [
+        {
+          "kind": "gas_valve",
+          "position": [
+            9.5,
+            4.5
+          ]
+        }
+      ]
+    },
+    {
+      "zone_id": "kind",
+      "zone_type": "bedroom",
+      "label": {
+        "de": "Kinderzimmer"
+      },
+      "polygon": [
+        [
+          0,
+          -4
+        ],
+        [
+          4,
+          -4
+        ],
+        [
+          4,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "zone_id": "schlafen",
+      "zone_type": "bedroom",
+      "polygon": [
+        [
+          4,
+          -4
+        ],
+        [
+          8,
+          -4
+        ],
+        [
+          8,
+          0
+        ],
+        [
+          4,
+          0
+        ]
+      ]
+    },
+    {
+      "zone_id": "bad",
+      "zone_type": "bathroom",
+      "polygon": [
+        [
+          8,
+          -4
+        ],
+        [
+          10,
+          -4
+        ],
+        [
+          10,
+          0
+        ],
+        [
+          8,
+          0
+        ]
+      ]
+    }
+  ],
+  "rules": [
+    {
+      "rule_id": "1",
+      "agent": "*",
+      "zone": {
+        "zone_type": "bedroom"
+      },
+      "action": "enter",
+      "effect": "deny",
+      "condition": {
+        "time": {
+          "from": "20:00",
+          "to": "08:00"
+        }
+      },
+      "label": {
+        "de": "Nachts nicht in die Schlafzimmer"
+      }
+    },
+    {
+      "rule_id": "2",
+      "agent": "*",
+      "zone": {
+        "zone_type": "bathroom"
+      },
+      "action": [
+        "record_video",
+        "record_audio"
+      ],
+      "effect": "deny",
+      "absolute": true
+    },
+    {
+      "rule_id": "3",
+      "agent": "teleoperator",
+      "zone": "*",
+      "action": "record_video",
+      "effect": "deny",
+      "absolute": true,
+      "condition": {
+        "when_present": [
+          "children"
+        ]
+      }
+    },
+    {
+      "rule_id": "4",
+      "agent": "*",
+      "zone": "kueche",
+      "action": "manipulate",
+      "effect": "deny",
+      "absolute": true
+    },
+    {
+      "rule_id": "5",
+      "agent": "cleaning_robot",
+      "zone": "wohnen",
+      "action": "record_video",
+      "effect": "allow",
+      "condition": {
+        "when_absent": [
+          "people"
+        ]
+      }
+    },
+    {
+      "rule_id": "6",
+      "agent": "*",
+      "zone": "flur",
+      "action": "charge",
+      "effect": "allow"
+    }
+  ],
+  "defaults": {
+    "enter": "allow",
+    "traverse": "allow",
+    "stop": "allow",
+    "manipulate": "deny",
+    "record_video": "deny",
+    "record_audio": "deny",
+    "speak": "allow",
+    "charge": "deny",
+    "use_lift": "deny",
+    "open_door": "deny"
+  },
+  "responsible": {
+    "role": "Bewohner",
+    "contact": "familie@example.org"
+  }
+}

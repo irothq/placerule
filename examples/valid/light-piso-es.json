@@ -1,0 +1,35 @@
+{
+  "@context": "https://irot.com/ns/placerule/0.1/context.jsonld",
+  "type": "Placerule",
+  "placerule_version": "0.1",
+  "id": "urn:placerule:example:piso-ejemplo",
+  "revision": 2,
+  "profile": "light",
+  "language": "es",
+  "valid_from": "2027-05-01T00:00:00+02:00",
+  "publisher": {"role": "Inquilino", "contact": "piso@example.org"},
+  "place": {"name": "Piso de ejemplo", "kind": "home", "timezone": "Europe/Madrid"},
+  "map": {"kind": "roomplan", "ref": "roomplan-scan-0001.usdz", "unit": "m"},
+  "zones": [
+    {"zone_id": "salon", "zone_type": "room", "label": {"es": "Salon"}, "roomplan_id": "space-1",
+     "polygon": [[0, 0], [5, 0], [5, 4], [0, 4]]},
+    {"zone_id": "dormitorio", "zone_type": "bedroom", "label": {"es": "Dormitorio"}, "roomplan_id": "space-2",
+     "polygon": [[5, 0], [9, 0], [9, 4], [5, 4]]},
+    {"zone_id": "bano", "zone_type": "bathroom", "label": {"es": "Bano"}, "roomplan_id": "space-3",
+     "polygon": [[0, 4], [3, 4], [3, 6], [0, 6]]}
+  ],
+  "rules": [
+    {"rule_id": "1", "agent": "*", "zone": "dormitorio", "action": "enter", "effect": "deny",
+     "condition": {"when_present": ["people"]}},
+    {"rule_id": "2", "agent": "*", "zone": "bano", "action": ["enter", "record_video", "record_audio"], "effect": "deny",
+     "absolute": true},
+    {"rule_id": "3", "agent": "cleaning_robot", "zone": "salon", "action": "speak", "effect": "deny",
+     "condition": {"time": {"from": "22:00", "to": "09:00", "days": ["sat", "sun"]}}}
+  ],
+  "defaults": {
+    "enter": "allow", "traverse": "allow", "stop": "allow", "manipulate": "deny",
+    "record_video": "deny", "record_audio": "deny", "speak": "allow", "charge": "allow",
+    "use_lift": "deny", "open_door": "deny"
+  },
+  "responsible": {"role": "Inquilino", "contact": "piso@example.org"}
+}

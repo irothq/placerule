@@ -1,0 +1,54 @@
+{
+  "schema": "pruefstand/fall/v1",
+  "id": "placerule/2026/0037",
+  "art": "entscheidung",
+  "titel": "H32: cleaning_robot enter H1-KELLER (pro-hotel-rhein)",
+  "beschreibung": "Decision table case H32 of Placerule 0.1 (examples/decisions.json).",
+  "eingabe": {
+    "anfrage": {
+      "agent": "cleaning_robot",
+      "zone": "H1-KELLER",
+      "action": "enter",
+      "at": "2027-03-10T14:03:00+01:00"
+    }
+  },
+  "dateien": [
+    {
+      "name": "placerule",
+      "pfad": "pro-hotel-rhein.json",
+      "sha256": "8cdd82c852f4fc23fd6c3d8c9f8d7f7e806d27933ddb83741f1332323822260b"
+    }
+  ],
+  "erwartet": {
+    "effect": {
+      "exakt": "allow"
+    },
+    "rule_id": {
+      "exakt": null
+    },
+    "reason": {
+      "exakt": "default"
+    },
+    "source": {
+      "exakt": "placerule"
+    }
+  },
+  "rechtsgrundlage": [
+    {
+      "fundstelle": "Placerule 0.1, SPEC.md section 4.1 and 5",
+      "abgerufen": "2026-11-06"
+    }
+  ],
+  "gueltig_ab": "2026-11-06",
+  "status": "entwurf",
+  "herkunft": {
+    "erzeugt": "hand",
+    "quelle": "examples/decisions.json#H32",
+    "erzeugt_am": "2026-11-06"
+  },
+  "tags": [
+    "placerule",
+    "pro-hotel-rhein",
+    "default"
+  ]
+}

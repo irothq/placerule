@@ -1,0 +1,54 @@
+{
+  "schema": "pruefstand/fall/v1",
+  "id": "placerule/2026/0081",
+  "art": "entscheidung",
+  "titel": "F08: humanoid manipulate kueche (light-familie-de)",
+  "beschreibung": "Decision table case F08 of Placerule 0.1 (examples/decisions.json).",
+  "eingabe": {
+    "anfrage": {
+      "agent": "humanoid",
+      "zone": "kueche",
+      "action": "manipulate",
+      "at": "2027-03-10T14:03:00+01:00"
+    }
+  },
+  "dateien": [
+    {
+      "name": "placerule",
+      "pfad": "light-familie-de.json",
+      "sha256": "953f36488b6d4d6104386fbc935d8327ad9db9a033f22834751f38cabecd3ce8"
+    }
+  ],
+  "erwartet": {
+    "effect": {
+      "exakt": "deny"
+    },
+    "rule_id": {
+      "exakt": "4"
+    },
+    "reason": {
+      "exakt": "absolute_rule"
+    },
+    "source": {
+      "exakt": "placerule"
+    }
+  },
+  "rechtsgrundlage": [
+    {
+      "fundstelle": "Placerule 0.1, SPEC.md section 4.1 and 5",
+      "abgerufen": "2026-11-06"
+    }
+  ],
+  "gueltig_ab": "2026-11-06",
+  "status": "entwurf",
+  "herkunft": {
+    "erzeugt": "hand",
+    "quelle": "examples/decisions.json#F08",
+    "erzeugt_am": "2026-11-06"
+  },
+  "tags": [
+    "placerule",
+    "light-familie-de",
+    "absolute_rule"
+  ]
+}

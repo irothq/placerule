@@ -1,0 +1,615 @@
+{
+  "@context": "https://irot.com/ns/placerule/0.1/context.jsonld",
+  "type": "Placerule",
+  "placerule_version": "0.1",
+  "id": "urn:placerule:example:musterhaus-b",
+  "revision": 1,
+  "profile": "pro",
+  "language": "de",
+  "valid_from": "2027-01-01T00:00:00+01:00",
+  "publisher": {
+    "role": "Betreiber",
+    "organisation": "Musterhaus B (Beispiel)",
+    "contact": "haustechnik@example.org"
+  },
+  "place": {
+    "name": "Musterhaus B (Beispiel)",
+    "kind": "building",
+    "timezone": "Europe/Berlin"
+  },
+  "map": {
+    "kind": "ifc",
+    "ref": "musterhaus-b.ifc",
+    "unit": "m",
+    "levels": [
+      {
+        "level": "EG",
+        "label": {
+          "de": "EG"
+        },
+        "elevation_m": 0.0
+      },
+      {
+        "level": "OG1",
+        "label": {
+          "de": "OG1"
+        },
+        "elevation_m": 3.2
+      },
+      {
+        "level": "OG2",
+        "label": {
+          "de": "OG2"
+        },
+        "elevation_m": 6.4
+      }
+    ]
+  },
+  "zones": [
+    {
+      "zone_id": "B1-EG-001",
+      "zone_type": "lobby",
+      "level": "EG",
+      "ifc_global_id": "2KzuoepKX6mHNw0emgEvNx",
+      "polygon": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          20.0,
+          0.0
+        ],
+        [
+          20.0,
+          10.0
+        ],
+        [
+          0.0,
+          10.0
+        ]
+      ],
+      "label": {
+        "de": "Lobby"
+      }
+    },
+    {
+      "zone_id": "B1-EG-002",
+      "zone_type": "reception",
+      "level": "EG",
+      "ifc_global_id": "0fBYPrr41rNFEZG5Qm$zlz",
+      "polygon": [
+        [
+          20.0,
+          0.0
+        ],
+        [
+          26.0,
+          0.0
+        ],
+        [
+          26.0,
+          10.0
+        ],
+        [
+          20.0,
+          10.0
+        ]
+      ],
+      "label": {
+        "de": "Rezeption"
+      }
+    },
+    {
+      "zone_id": "B1-EG-003",
+      "zone_type": "kitchen",
+      "level": "EG",
+      "ifc_global_id": "1EeErvdJ18Ez2im4rrlz74",
+      "polygon": [
+        [
+          0.0,
+          10.0
+        ],
+        [
+          12.0,
+          10.0
+        ],
+        [
+          12.0,
+          20.0
+        ],
+        [
+          6.0,
+          20.0
+        ],
+        [
+          6.0,
+          16.0
+        ],
+        [
+          0.0,
+          16.0
+        ]
+      ],
+      "label": {
+        "de": "Küche"
+      }
+    },
+    {
+      "zone_id": "B1-EG-004",
+      "zone_type": "technical_room",
+      "level": "EG",
+      "ifc_global_id": "1j9Q51_msqBzEHQx$5CMxn",
+      "polygon": [
+        [
+          12.0,
+          10.0
+        ],
+        [
+          18.0,
+          10.0
+        ],
+        [
+          18.0,
+          16.0
+        ],
+        [
+          12.0,
+          16.0
+        ]
+      ],
+      "label": {
+        "de": "Technikraum"
+      },
+      "critical_objects": [
+        {
+          "kind": "switchboard",
+          "position": [
+            15,
+            13
+          ]
+        }
+      ]
+    },
+    {
+      "zone_id": "B1-EG-005",
+      "zone_type": "elevator",
+      "level": "EG",
+      "ifc_global_id": "00lyIcWrbd9Zlwjv_TO1vM",
+      "polygon": [
+        [
+          18.0,
+          10.0
+        ],
+        [
+          21.0,
+          10.0
+        ],
+        [
+          21.0,
+          13.0
+        ],
+        [
+          18.0,
+          13.0
+        ]
+      ],
+      "label": {
+        "de": "Aufzug"
+      }
+    },
+    {
+      "zone_id": "B1-EG-006",
+      "zone_type": "stairs",
+      "level": "EG",
+      "ifc_global_id": "2lmOUS5m2JOvuZFJUeXwJM",
+      "polygon": [
+        [
+          21.0,
+          10.0
+        ],
+        [
+          26.0,
+          10.0
+        ],
+        [
+          26.0,
+          15.0
+        ],
+        [
+          21.0,
+          15.0
+        ]
+      ],
+      "label": {
+        "de": "Treppenhaus"
+      }
+    },
+    {
+      "zone_id": "B1-OG1-100",
+      "zone_type": "corridor",
+      "level": "OG1",
+      "ifc_global_id": "1BgPbH1RpbLCap8lp5l2oE",
+      "polygon": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          26.0,
+          0.0
+        ],
+        [
+          26.0,
+          3.0
+        ],
+        [
+          0.0,
+          3.0
+        ]
+      ],
+      "label": {
+        "de": "Flur"
+      }
+    },
+    {
+      "zone_id": "B1-OG1-101",
+      "zone_type": "room",
+      "level": "OG1",
+      "ifc_global_id": "3CqJlEknSkNbgENx3DWDiB",
+      "polygon": [
+        [
+          0.0,
+          3.0
+        ],
+        [
+          6.0,
+          3.0
+        ],
+        [
+          6.0,
+          10.0
+        ],
+        [
+          0.0,
+          10.0
+        ]
+      ],
+      "label": {
+        "de": "Zimmer 101"
+      }
+    },
+    {
+      "zone_id": "B1-OG1-102",
+      "zone_type": "room",
+      "level": "OG1",
+      "ifc_global_id": "2W5LFuI4NsX4cjtLrHOY7g",
+      "polygon": [
+        [
+          6.0,
+          3.0
+        ],
+        [
+          12.0,
+          3.0
+        ],
+        [
+          12.0,
+          10.0
+        ],
+        [
+          6.0,
+          10.0
+        ]
+      ],
+      "label": {
+        "de": "Zimmer 102"
+      }
+    },
+    {
+      "zone_id": "B1-OG1-103",
+      "zone_type": "bathroom",
+      "level": "OG1",
+      "ifc_global_id": "3aeiwS5sppvEDb1VEIFzig",
+      "polygon": [
+        [
+          12.0,
+          3.0
+        ],
+        [
+          16.0,
+          3.0
+        ],
+        [
+          16.0,
+          10.0
+        ],
+        [
+          12.0,
+          10.0
+        ]
+      ],
+      "label": {
+        "de": "WC Gäste"
+      },
+      "allowed_task_types": [
+        "AB-CLEAN-BATH-01"
+      ]
+    },
+    {
+      "zone_id": "B1-OG1-105",
+      "zone_type": "elevator",
+      "level": "OG1",
+      "ifc_global_id": "0f76$v9S6NXsVGw_OgvW2O",
+      "polygon": [
+        [
+          18.0,
+          3.0
+        ],
+        [
+          21.0,
+          3.0
+        ],
+        [
+          21.0,
+          6.0
+        ],
+        [
+          18.0,
+          6.0
+        ]
+      ],
+      "label": {
+        "de": "Aufzug"
+      }
+    },
+    {
+      "zone_id": "B1-OG1-106",
+      "zone_type": "storage",
+      "level": "OG1",
+      "ifc_global_id": "3_BTEZsh9_z4yqXoJ$5WM5",
+      "polygon": [
+        [
+          21.0,
+          3.0
+        ],
+        [
+          26.0,
+          3.0
+        ],
+        [
+          26.0,
+          10.0
+        ],
+        [
+          21.0,
+          10.0
+        ]
+      ],
+      "label": {
+        "de": "Lager"
+      }
+    },
+    {
+      "zone_id": "B1-OG2-200",
+      "zone_type": "corridor",
+      "level": "OG2",
+      "ifc_global_id": "3$QLObseSSb69gAaj9HI9I",
+      "polygon": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          24.0,
+          0.0
+        ],
+        [
+          24.0,
+          3.0
+        ],
+        [
+          0.0,
+          3.0
+        ]
+      ],
+      "label": {
+        "de": "Flur"
+      }
+    },
+    {
+      "zone_id": "B1-OG2-201",
+      "zone_type": "patient_room",
+      "level": "OG2",
+      "ifc_global_id": "0KqhS4bDf0ujFxFJauuPRA",
+      "polygon": [
+        [
+          0.0,
+          3.0
+        ],
+        [
+          8.0,
+          3.0
+        ],
+        [
+          8.0,
+          10.0
+        ],
+        [
+          0.0,
+          10.0
+        ]
+      ],
+      "label": {
+        "de": "Patientenzimmer 201"
+      },
+      "forbidden_task_types": [
+        "AB-FLOOR-*"
+      ]
+    },
+    {
+      "zone_id": "B1-OG2-202",
+      "zone_type": "treatment_room",
+      "level": "OG2",
+      "ifc_global_id": "16diZN_7aCmZIqf9YorcWV",
+      "polygon": [
+        [
+          8.0,
+          3.0
+        ],
+        [
+          16.0,
+          3.0
+        ],
+        [
+          16.0,
+          10.0
+        ],
+        [
+          8.0,
+          10.0
+        ]
+      ],
+      "label": {
+        "de": "Behandlung"
+      }
+    },
+    {
+      "zone_id": "B1-OG2-210",
+      "zone_type": "office",
+      "level": "OG2",
+      "ifc_global_id": "1e71AC0F_1fbRc1WfnY9wq",
+      "polygon": [
+        [
+          30.0,
+          0.0
+        ],
+        [
+          30.0,
+          4.0
+        ],
+        [
+          24.0,
+          4.0
+        ],
+        [
+          24.0,
+          0.0
+        ]
+      ],
+      "label": {
+        "de": "Büro Stationsleitung"
+      }
+    },
+    {
+      "zone_id": "B1-OG2-211",
+      "zone_type": "room",
+      "level": "OG2",
+      "ifc_global_id": "1l0gnjqQfrAQSfZ77GxHI_",
+      "polygon": [
+        [
+          16.0,
+          3.0
+        ],
+        [
+          20.0,
+          3.0
+        ],
+        [
+          20.0,
+          10.0
+        ],
+        [
+          16.0,
+          10.0
+        ]
+      ],
+      "label": {
+        "de": "Raum X17"
+      }
+    }
+  ],
+  "rules": [
+    {
+      "rule_id": "cam-01",
+      "agent": "*",
+      "zone": {
+        "zone_type": "patient_room"
+      },
+      "action": [
+        "record_video",
+        "record_audio"
+      ],
+      "effect": "deny",
+      "absolute": true
+    },
+    {
+      "rule_id": "cam-02",
+      "agent": "*",
+      "zone": {
+        "zone_type": "room"
+      },
+      "action": [
+        "record_video",
+        "record_audio"
+      ],
+      "effect": "deny",
+      "absolute": true
+    },
+    {
+      "rule_id": "tech-01",
+      "agent": "*",
+      "zone": "B1-EG-004",
+      "action": "enter",
+      "effect": "deny",
+      "absolute": true
+    },
+    {
+      "rule_id": "lift-01",
+      "agent": "*",
+      "zone": {
+        "zone_type": "elevator"
+      },
+      "action": "use_lift",
+      "effect": "require",
+      "requirement": {
+        "max_duration_min": 5
+      }
+    },
+    {
+      "rule_id": "pz-01",
+      "agent": "transport_robot",
+      "zone": {
+        "zone_type": "patient_room"
+      },
+      "action": "enter",
+      "effect": "require",
+      "requirement": {
+        "escort": true
+      }
+    },
+    {
+      "rule_id": "lobby-01",
+      "agent": "*",
+      "zone": "B1-EG-001",
+      "action": "record_video",
+      "effect": "allow"
+    }
+  ],
+  "defaults": {
+    "enter": "allow",
+    "traverse": "allow",
+    "stop": "allow",
+    "manipulate": "deny",
+    "record_video": "deny",
+    "record_audio": "deny",
+    "speak": "allow",
+    "charge": "deny",
+    "use_lift": "deny",
+    "open_door": "deny"
+  },
+  "responsible": {
+    "role": "Haustechnik",
+    "contact": "haustechnik@example.org"
+  }
+}

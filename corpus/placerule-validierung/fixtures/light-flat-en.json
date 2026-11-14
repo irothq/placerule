@@ -1,0 +1,23 @@
+{
+  "@context": "https://irot.com/ns/placerule/0.1/context.jsonld",
+  "type": "Placerule",
+  "placerule_version": "0.1",
+  "id": "urn:placerule:example:flat-minimal",
+  "revision": 1,
+  "profile": "light",
+  "language": "en",
+  "valid_from": "2027-01-01T00:00:00Z",
+  "publisher": {"role": "Resident", "contact": "resident@example.org"},
+  "place": {"name": "Minimal flat (example)", "kind": "home", "timezone": "Europe/Dublin"},
+  "map": {"kind": "plan", "unit": "m"},
+  "zones": [
+    {"zone_id": "all", "zone_type": "room", "polygon": [[0, 0], [8, 0], [8, 6], [0, 6]]}
+  ],
+  "rules": [],
+  "defaults": {
+    "enter": "allow", "traverse": "allow", "stop": "allow", "manipulate": "deny",
+    "record_video": "deny", "record_audio": "deny", "speak": "allow", "charge": "allow",
+    "use_lift": "deny", "open_door": "deny"
+  },
+  "responsible": {"role": "Resident", "contact": "resident@example.org"}
+}

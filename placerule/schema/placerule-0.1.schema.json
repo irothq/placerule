@@ -1,0 +1,305 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://irot.com/ns/placerule/0.1/placerule.schema.json",
+  "title": "Placerule 0.1",
+  "description": "Machine-readable rules of a place for robots and teleoperators, published by whoever is in charge of the place.",
+  "type": "object",
+  "required": [
+    "@context", "type", "placerule_version", "id", "revision", "profile", "language",
+    "valid_from", "publisher", "place", "map", "zones", "rules", "defaults", "responsible"
+  ],
+  "properties": {
+    "@context": {
+      "oneOf": [
+        {"const": "https://irot.com/ns/placerule/0.1/context.jsonld"},
+        {
+          "type": "array",
+          "contains": {"const": "https://irot.com/ns/placerule/0.1/context.jsonld"},
+          "items": {"type": ["string", "object"]}
+        }
+      ]
+    },
+    "type": {"const": "Placerule"},
+    "placerule_version": {"const": "0.1"},
+    "id": {"type": "string", "pattern": "^(urn:[a-z0-9][a-z0-9-]{0,31}:|https://)[^\\s]{1,200}$"},
+    "revision": {"type": "integer", "minimum": 1},
+    "profile": {"enum": ["light", "pro", "city"]},
+    "language": {"$ref": "#/$defs/lang"},
+    "valid_from": {"$ref": "#/$defs/datetime"},
+    "valid_until": {"$ref": "#/$defs/datetime"},
+    "publisher": {"$ref": "#/$defs/party"},
+    "place": {
+      "type": "object",
+      "required": ["name", "kind", "timezone"],
+      "properties": {
+        "name": {"type": "string", "minLength": 1, "maxLength": 200},
+        "kind": {"enum": ["home", "building", "campus", "public_space"]},
+        "address": {"type": "string", "maxLength": 300},
+        "timezone": {"type": "string", "pattern": "^[A-Za-z_]+(/[A-Za-z0-9_+-]+){0,2}$"}
+      },
+      "additionalProperties": false
+    },
+    "map": {
+      "type": "object",
+      "required": ["kind"],
+      "properties": {
+        "kind": {"enum": ["ifc", "roomplan", "plan", "wgs84"]},
+        "ref": {"type": "string", "maxLength": 500},
+        "unit": {"const": "m"},
+        "levels": {
+          "type": "array",
+          "maxItems": 200,
+          "items": {
+            "type": "object",
+            "required": ["level"],
+            "properties": {
+              "level": {"$ref": "#/$defs/level"},
+              "label": {"$ref": "#/$defs/localized"},
+              "elevation_m": {"type": "number"}
+            },
+            "additionalProperties": false
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "zones": {"type": "array", "minItems": 1, "maxItems": 5000, "items": {"$ref": "#/$defs/zone"}},
+    "rules": {"type": "array", "maxItems": 2000, "items": {"$ref": "#/$defs/rule"}},
+    "defaults": {
+      "type": "object",
+      "required": [
+        "enter", "traverse", "stop", "manipulate", "record_video", "record_audio",
+        "speak", "charge", "use_lift", "open_door"
+      ],
+      "propertyNames": {"$ref": "#/$defs/action"},
+      "additionalProperties": {"enum": ["allow", "deny"]}
+    },
+    "responsible": {
+      "type": "object",
+      "required": ["role", "contact"],
+      "properties": {
+        "role": {"type": "string", "minLength": 1, "maxLength": 100},
+        "contact": {"$ref": "#/$defs/mailbox"},
+        "escalation": {
+          "type": "object",
+          "required": ["role", "contact"],
+          "properties": {
+            "role": {"type": "string", "minLength": 1, "maxLength": 100},
+            "contact": {"$ref": "#/$defs/mailbox"}
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    "signature": {"$ref": "#/$defs/signature"}
+  },
+  "patternProperties": {"^x-": {}},
+  "additionalProperties": false,
+
+  "$defs": {
+    "lang": {"type": "string", "pattern": "^[a-z]{2}$"},
+    "datetime": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}(:[0-9]{2})?(Z|[+-][0-9]{2}:[0-9]{2})$"
+    },
+    "localized": {
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": {"pattern": "^[a-z]{2}$"},
+      "additionalProperties": {"type": "string", "minLength": 1, "maxLength": 300}
+    },
+    "mailbox": {"type": "string", "pattern": "^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$"},
+    "party": {
+      "type": "object",
+      "required": ["role", "contact"],
+      "properties": {
+        "role": {"type": "string", "minLength": 1, "maxLength": 100},
+        "organisation": {"type": "string", "maxLength": 200},
+        "contact": {"$ref": "#/$defs/mailbox"}
+      },
+      "additionalProperties": false
+    },
+    "level": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,15}$"},
+    "zone_id": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$"},
+    "zone_type": {
+      "enum": [
+        "room", "corridor", "bathroom", "kitchen", "stairs", "elevator", "lobby", "storage",
+        "outdoor", "patient_room", "treatment_room", "office", "bedroom", "technical_room",
+        "reception", "public_sidewalk"
+      ]
+    },
+    "agent_class": {
+      "enum": [
+        "cleaning_robot", "transport_robot", "delivery_robot", "care_robot", "drone",
+        "teleoperator", "humanoid", "other"
+      ]
+    },
+    "action": {
+      "enum": [
+        "enter", "traverse", "stop", "manipulate", "record_video", "record_audio",
+        "speak", "charge", "use_lift", "open_door"
+      ]
+    },
+    "presence": {"enum": ["people", "children", "patients", "guests", "staff", "residents"]},
+    "mode": {"enum": ["normal", "night", "guests", "cleaning", "emergency", "closed"]},
+    "day": {"enum": ["mon", "tue", "wed", "thu", "fri", "sat", "sun"]},
+    "critical_kind": {
+      "enum": [
+        "switchboard", "gas_valve", "water_valve", "first_aid", "defibrillator", "oxygen",
+        "fire_extinguisher", "stairs_edge", "medication", "other"
+      ]
+    },
+    "point": {
+      "type": "array",
+      "prefixItems": [{"type": "number"}, {"type": "number"}],
+      "minItems": 2,
+      "maxItems": 2
+    },
+    "task_pattern": {
+      "type": "string",
+      "pattern": "^AB-(\\*|[A-Z0-9]+-(\\*|[A-Z0-9]+-(\\*|[0-9]{2})))$"
+    },
+    "time_window": {
+      "type": "object",
+      "required": ["from", "to"],
+      "properties": {
+        "from": {"type": "string", "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$"},
+        "to": {"type": "string", "pattern": "^(([01][0-9]|2[0-3]):[0-5][0-9]|24:00)$"},
+        "days": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"$ref": "#/$defs/day"}}
+      },
+      "additionalProperties": false
+    },
+    "condition": {
+      "type": "object",
+      "minProperties": 1,
+      "properties": {
+        "time": {"$ref": "#/$defs/time_window"},
+        "when_present": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"$ref": "#/$defs/presence"}},
+        "when_absent": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"$ref": "#/$defs/presence"}},
+        "mode": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"$ref": "#/$defs/mode"}}
+      },
+      "additionalProperties": false
+    },
+    "requirement": {
+      "type": "object",
+      "minProperties": 1,
+      "properties": {
+        "escort": {"type": "boolean"},
+        "announce": {"type": "boolean"},
+        "speed_max_mps": {"type": "number", "exclusiveMinimum": 0, "maximum": 10},
+        "max_duration_min": {"type": "integer", "minimum": 1, "maximum": 1440},
+        "notify": {"$ref": "#/$defs/mailbox"}
+      },
+      "additionalProperties": false
+    },
+    "task_rule": {
+      "oneOf": [
+        {"$ref": "#/$defs/task_pattern"},
+        {
+          "type": "object",
+          "required": ["pattern"],
+          "properties": {
+            "pattern": {"$ref": "#/$defs/task_pattern"},
+            "condition": {"$ref": "#/$defs/condition"}
+          },
+          "additionalProperties": false
+        }
+      ]
+    },
+    "zone": {
+      "type": "object",
+      "required": ["zone_id", "zone_type", "polygon"],
+      "properties": {
+        "zone_id": {"$ref": "#/$defs/zone_id"},
+        "zone_type": {"$ref": "#/$defs/zone_type"},
+        "label": {"$ref": "#/$defs/localized"},
+        "level": {"$ref": "#/$defs/level"},
+        "polygon": {"type": "array", "minItems": 3, "maxItems": 500, "items": {"$ref": "#/$defs/point"}},
+        "ifc_global_id": {"type": "string", "pattern": "^[0-9A-Za-z_$]{22}$"},
+        "roomplan_id": {"type": "string", "maxLength": 100},
+        "critical_objects": {
+          "type": "array",
+          "maxItems": 100,
+          "items": {
+            "type": "object",
+            "required": ["kind", "position"],
+            "properties": {
+              "kind": {"$ref": "#/$defs/critical_kind"},
+              "position": {"$ref": "#/$defs/point"},
+              "label": {"$ref": "#/$defs/localized"}
+            },
+            "additionalProperties": false
+          }
+        },
+        "allowed_task_types": {"type": "array", "maxItems": 100, "uniqueItems": true, "items": {"$ref": "#/$defs/task_rule"}},
+        "forbidden_task_types": {"type": "array", "maxItems": 100, "uniqueItems": true, "items": {"$ref": "#/$defs/task_rule"}}
+      },
+      "additionalProperties": false
+    },
+    "zone_selector": {
+      "oneOf": [
+        {"const": "*"},
+        {"$ref": "#/$defs/zone_id"},
+        {
+          "type": "object",
+          "required": ["zone_type"],
+          "properties": {"zone_type": {"$ref": "#/$defs/zone_type"}},
+          "additionalProperties": false
+        }
+      ]
+    },
+    "rule": {
+      "type": "object",
+      "required": ["rule_id", "agent", "zone", "action", "effect"],
+      "properties": {
+        "rule_id": {"type": "string", "pattern": "^[A-Za-z0-9._-]{1,64}$"},
+        "agent": {"oneOf": [{"const": "*"}, {"$ref": "#/$defs/agent_class"}]},
+        "agent_filter": {
+          "type": "object",
+          "minProperties": 1,
+          "properties": {
+            "manufacturer": {"type": "string", "minLength": 1, "maxLength": 100},
+            "model": {"type": "string", "minLength": 1, "maxLength": 100}
+          },
+          "additionalProperties": false
+        },
+        "zone": {"$ref": "#/$defs/zone_selector"},
+        "action": {
+          "oneOf": [
+            {"$ref": "#/$defs/action"},
+            {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"$ref": "#/$defs/action"}}
+          ]
+        },
+        "effect": {"enum": ["allow", "deny", "require"]},
+        "absolute": {"type": "boolean"},
+        "condition": {"$ref": "#/$defs/condition"},
+        "requirement": {"$ref": "#/$defs/requirement"},
+        "label": {"$ref": "#/$defs/localized"}
+      },
+      "additionalProperties": false
+    },
+    "signature": {
+      "type": "object",
+      "required": ["alg", "kid", "public_key_jwk", "signed_at", "doc_hash", "jws"],
+      "properties": {
+        "alg": {"const": "EdDSA"},
+        "kid": {"type": "string", "minLength": 1, "maxLength": 200},
+        "public_key_jwk": {
+          "type": "object",
+          "required": ["kty", "crv", "x"],
+          "properties": {
+            "kty": {"const": "OKP"},
+            "crv": {"const": "Ed25519"},
+            "x": {"type": "string", "pattern": "^[A-Za-z0-9_-]{43}$"}
+          },
+          "additionalProperties": false
+        },
+        "signed_at": {"$ref": "#/$defs/datetime"},
+        "doc_hash": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"},
+        "jws": {"type": "string", "pattern": "^[A-Za-z0-9_-]+\\.\\.[A-Za-z0-9_-]+$"}
+      },
+      "additionalProperties": false
+    }
+  }
+}

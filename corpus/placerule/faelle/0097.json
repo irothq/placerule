@@ -1,0 +1,54 @@
+{
+  "schema": "pruefstand/fall/v1",
+  "id": "placerule/2026/0097",
+  "art": "entscheidung",
+  "titel": "S05: delivery_robot record_audio MS-HAUPTSTR-N (city-musterstadt-innenstadt)",
+  "beschreibung": "Decision table case S05 of Placerule 0.1 (examples/decisions.json).",
+  "eingabe": {
+    "anfrage": {
+      "agent": "delivery_robot",
+      "zone": "MS-HAUPTSTR-N",
+      "action": "record_audio",
+      "at": "2027-06-10T14:03:00+02:00"
+    }
+  },
+  "dateien": [
+    {
+      "name": "placerule",
+      "pfad": "city-musterstadt-innenstadt.json",
+      "sha256": "e7a672b49cdf9c066517bb9a4c27b29660115aa7fe4cd2686ffbba99c6b4f42c"
+    }
+  ],
+  "erwartet": {
+    "effect": {
+      "exakt": "deny"
+    },
+    "rule_id": {
+      "exakt": "st-05"
+    },
+    "reason": {
+      "exakt": "absolute_rule"
+    },
+    "source": {
+      "exakt": "placerule"
+    }
+  },
+  "rechtsgrundlage": [
+    {
+      "fundstelle": "Placerule 0.1, SPEC.md section 4.1 and 5",
+      "abgerufen": "2026-11-06"
+    }
+  ],
+  "gueltig_ab": "2026-11-06",
+  "status": "entwurf",
+  "herkunft": {
+    "erzeugt": "hand",
+    "quelle": "examples/decisions.json#S05",
+    "erzeugt_am": "2026-11-06"
+  },
+  "tags": [
+    "placerule",
+    "city-musterstadt-innenstadt",
+    "absolute_rule"
+  ]
+}

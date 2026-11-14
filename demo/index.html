@@ -1,0 +1,475 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Placerule Light</title>
+<style>
+:root {
+  --bg: #fafaf7; --fg: #1d1d1b; --muted: #5c5c57; --line: #d8d8d0; --panel: #ffffff;
+  --accent: #1f5f8b; --accent-fg: #ffffff; --warn: #8a4b00; --zone: rgba(31, 95, 139, 0.18); --zone-line: #1f5f8b;
+  --sel: rgba(200, 120, 0, 0.30);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #171716; --fg: #ecece6; --muted: #a5a59c; --line: #3a3a36; --panel: #20201e;
+    --accent: #6fb0dd; --accent-fg: #0d1a24; --warn: #f0b060; --zone: rgba(111, 176, 221, 0.20); --zone-line: #6fb0dd;
+    --sel: rgba(240, 176, 96, 0.30);
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+main { max-width: 980px; margin: 0 auto; padding: 24px 16px 48px; }
+h1 { font-size: 1.6rem; margin: 0 0 4px; }
+h2 { font-size: 1.1rem; margin: 28px 0 8px; }
+p.lead { color: var(--muted); margin: 0 0 16px; }
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+label { display: block; font-size: 0.9rem; color: var(--muted); }
+input, select, textarea { width: 100%; font: inherit; color: var(--fg); background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 6px 8px; }
+textarea { min-height: 150px; }
+button { font: inherit; border: 1px solid var(--accent); background: var(--accent); color: var(--accent-fg); border-radius: 6px; padding: 6px 14px; cursor: pointer; }
+button.secondary { background: transparent; color: var(--accent); }
+.rooms { width: 100%; border-collapse: collapse; }
+.rooms td { padding: 4px 4px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+.rooms tr.selected td { background: var(--sel); }
+@media (max-width: 600px) {
+  .rooms, .rooms tbody { display: block; }
+  .rooms tr { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 6px 0; border-bottom: 1px solid var(--line); }
+  .rooms tr.selected { background: var(--sel); }
+  .rooms td { border: 0; }
+}
+.canvas-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 6px; background: var(--panel); }
+canvas { display: block; touch-action: none; }
+pre { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 12px; overflow: auto; max-height: 420px; font-size: 0.8rem; }
+.warn { color: var(--warn); }
+.row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin: 8px 0; }
+footer { margin-top: 40px; color: var(--muted); font-size: 0.85rem; border-top: 1px solid var(--line); padding-top: 12px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Placerule Light</h1>
+  <p class="lead">Regeln für Roboter in der eigenen Wohnung: Räume zeichnen, Regeln in Sätzen schreiben, Datei erzeugen. Alles bleibt in diesem Browser.</p>
+
+  <h2>1. Wohnung</h2>
+  <div class="grid">
+    <div><label for="place">Name</label><input id="place" value="Wohnung Muster"></div>
+    <div><label for="contact">Kontakt (Postfach)</label><input id="contact" value="familie@example.org"></div>
+    <div><label for="lang">Sprache der Sätze</label>
+      <select id="lang"><option value="de">Deutsch</option><option value="en">English</option><option value="es">Español</option></select></div>
+    <div><label for="from">Gültig ab</label><input id="from" type="date" value="2027-01-01"></div>
+  </div>
+
+  <h2>2. Räume</h2>
+  <p class="lead">Raum wählen, dann im Raster ein Rechteck ziehen (1 Kästchen = 0,5 m).</p>
+  <table class="rooms" id="rooms"></table>
+  <div class="row"><input id="newroom" placeholder="Neuer Raum, z. B. Kinderzimmer" style="max-width:320px"><button class="secondary" id="addroom">Raum hinzufügen</button></div>
+  <div class="canvas-wrap"><canvas id="plan" width="640" height="480" aria-label="Grundriss-Raster"></canvas></div>
+
+  <h2>3. Regeln in Sätzen</h2>
+  <p class="lead">Ein Satz pro Zeile. Höchstens 10 Regeln.</p>
+  <textarea id="sentences"></textarea>
+  <div class="row"><button class="secondary" id="sample">Beispielsätze</button><button id="build">Placerule erzeugen</button><button class="secondary" id="download" disabled>Datei speichern</button></div>
+
+  <h2>4. Ergebnis</h2>
+  <div id="notes"></div>
+  <pre id="out">Noch nichts erzeugt.</pre>
+  <p class="lead">Prüfen: <code>placerule validate placerule.json</code></p>
+
+  <footer>Ein Produkt von irot · © 2026 irot</footer>
+</main>
+<script>
+const ZONE_KEYWORDS = [["patient_room", ["patientenzimmer", "krankenzimmer", "patient"]], ["treatment_room", ["behandlung", "untersuchung", "treatment"]], ["bedroom", ["schlafzimmer", "bewohnerzimmer", "kinderzimmer", "bedroom", "dormitorio"]], ["bathroom", ["bad", "wc", "toilette", "dusche", "sanitaer", "bathroom", "bano", "aseo"]], ["kitchen", ["kueche", "kitchen", "cocina"]], ["elevator", ["aufzug", "fahrstuhl", "lift", "elevator", "ascensor"]], ["stairs", ["treppe", "stairs", "staircase", "escalera"]], ["corridor", ["flur", "korridor", "gang", "corridor", "hallway", "pasillo"]], ["lobby", ["lobby", "foyer", "eingangshalle", "vestibulo"]], ["reception", ["rezeption", "empfang", "pforte", "reception", "recepcion"]], ["technical_room", ["technik", "heizung", "server", "elektro", "hausanschluss", "technical"]], ["storage", ["lager", "abstellraum", "archiv", "storage", "almacen"]], ["office", ["buero", "stationszimmer", "besprechung", "office", "oficina"]], ["outdoor", ["terrasse", "balkon", "garten", "hof", "outdoor", "garden", "jardin"]], ["room", ["zimmer", "room", "habitacion", "salon"]]];
+</script>
+<script>
+// SPDX-FileCopyrightText: 2026 irot
+// SPDX-License-Identifier: Apache-2.0
+/* Placerule Light demo: plain sentences (de, en, es) -> Placerule rules.
+ * Deterministic patterns, no AI and no network. A sentence that is not understood is returned
+ * in `unparsed` with the reason; nothing is guessed. Works in the browser and in Node.
+ */
+const PlaceruleNL = (() => {
+  const fold = (s) =>
+    s.toLowerCase()
+      .replace(/ä/g, "ae").replace(/ö/g, "oe").replace(/ü/g, "ue").replace(/ß/g, "ss")
+      .normalize("NFD").replace(/[̀-ͯ]/g, "");
+
+  const tokens = (s) => fold(s).split(/[^a-z0-9:]+/).filter(Boolean);
+
+  const cleanId = (name) =>
+    fold(name).replace(/[^a-z0-9._-]+/g, "-").replace(/^[-._]+|[-._]+$/g, "").slice(0, 64) || "zone";
+
+  // phrase found as consecutive tokens; a one-word phrase of 5+ letters also matches as prefix
+  function findPhrase(toks, phrase) {
+    const p = phrase.split(" ");
+    for (let i = 0; i + p.length <= toks.length; i++) {
+      let ok = true;
+      for (let j = 0; j < p.length; j++) {
+        const t = toks[i + j];
+        const exact = t === p[j];
+        const prefix = p.length === 1 && p[0].length >= 5 && t.startsWith(p[0]);
+        if (!exact && !prefix) { ok = false; break; }
+      }
+      if (ok) return i;
+    }
+    return -1;
+  }
+  const hasAny = (toks, phrases) => phrases.some((ph) => findPhrase(toks, ph) >= 0);
+
+  const AGENTS = [
+    ["cleaning_robot", ["saugroboter", "staubsauger", "sauger", "putzroboter", "wischroboter", "robot vacuum",
+      "vacuum", "cleaning robot", "robot de limpieza", "robot aspirador", "aspiradora"]],
+    ["transport_robot", ["transportroboter", "transport robot", "robot de transporte"]],
+    ["delivery_robot", ["lieferroboter", "delivery robot", "robot de reparto"]],
+    ["care_robot", ["pflegeroboter", "care robot", "robot de cuidado", "robot asistencial"]],
+    ["drone", ["drohne", "drone", "dron"]],
+    ["teleoperator", ["fernsteuerung", "fernbediener", "teleoperator", "remote operator", "teleoperador"]],
+    ["humanoid", ["humanoid"]],
+  ];
+
+  // order matters: audio before video ("Ton aufnehmen"), doors before enter
+  const ACTIONS = [
+    ["record_audio", ["mikrofon", "ton", "audio", "mithoeren", "abhoeren", "microphone", "listen", "microfono", "escuchar"]],
+    ["record_video", ["filmen", "gefilmt", "filmt", "kamera", "video", "fotos", "fotografieren", "film", "filming",
+      "camera", "photos", "grabar", "camara", "fotografiar"]],
+    ["open_door", ["tuer oeffnen", "tueren oeffnen", "open door", "open doors", "open the door", "abrir puertas",
+      "abrir la puerta"]],
+    ["charge", ["laden", "aufladen", "charge", "charging", "cargar", "cargarse"]],
+    ["manipulate", ["anfassen", "beruehren", "bedienen", "greifen", "touch", "handle", "tocar", "manipular"]],
+    ["speak", ["sprechen", "reden", "spricht", "talk", "speak", "hablar", "hable"]],
+    ["enter", ["betreten", "betritt", "hinein", "ins", "in die", "enter", "go into", "entrar", "entre en"]],
+  ];
+
+  const NEGATION = ["kein", "keine", "keinen", "keiner", "keinem", "nicht", "nie", "niemals", "nichts", "verboten",
+    "no", "not", "never", "cannot", "cant", "mustnt", "nothing", "ningun", "ninguna", "nunca", "jamas", "nada", "prohibido"];
+  const ABSOLUTE = ["nie", "niemals", "never", "nunca", "jamas"];
+  const ONLY = ["nur", "only", "solo"];
+  const ALLOW = ["darf", "duerfen", "erlaubt", "may", "can", "allowed", "puede", "pueden", "permitido"];
+  const SLOW = ["langsam", "slowly", "despacio"];
+  const ESCORT = ["begleitung", "escort", "escorted", "acompanado"];
+
+  const PRESENCE = [
+    // [phrases, condition key, value]; removed from the sentence before looking for negations
+    [["wenn niemand", "wenn keiner", "when nobody", "when no one", "cuando no hay nadie", "si no hay nadie"], "when_absent", "people"],
+    [["wenn jemand", "when someone", "when somebody", "cuando hay alguien", "si hay alguien"], "when_present", "people"],
+    [["wenn kinder", "kinder da", "when children", "when kids", "children are", "cuando hay ninos", "si hay ninos"], "when_present", "children"],
+    [["wenn gaeste", "when guests", "cuando hay invitados"], "when_present", "guests"],
+  ];
+  const NIGHT = ["nachts", "at night", "por la noche", "de noche"];
+  const DAYTIME = ["tagsueber", "during the day", "durante el dia"];
+  const WEEKEND = ["wochenende", "weekend", "weekends", "fin de semana"];
+  const WEEKDAYS = ["werktags", "wochentags", "weekdays", "entre semana", "laborables"];
+
+  const TIME_RE = /(?:zwischen|von|between|from|entre)\s+(?:las\s+)?(\d{1,2})(?::(\d{2}))?\s*(uhr|h|am|pm)?\s+(?:und|bis|and|to|y|a)\s+(?:las\s+)?(\d{1,2})(?::(\d{2}))?\s*(uhr|h|am|pm)?/;
+
+  function hhmm(h, m, suffix) {
+    let hour = parseInt(h, 10);
+    if (suffix === "pm" && hour < 12) hour += 12;
+    if (suffix === "am" && hour === 12) hour = 0;
+    if (hour > 24 || hour < 0) return null;
+    const out = String(hour).padStart(2, "0") + ":" + (m || "00");
+    return out === "24:00" ? "24:00" : (hour === 24 ? null : out);
+  }
+
+  function findTime(folded, toks) {
+    const m = folded.match(TIME_RE);
+    if (m) {
+      const from = hhmm(m[1], m[2], m[3]);
+      const to = hhmm(m[4], m[5], m[6]);
+      if (from && to && from !== "24:00") return { from, to };
+    }
+    if (hasAny(toks, NIGHT)) return { from: "22:00", to: "07:00" };
+    if (hasAny(toks, DAYTIME)) return { from: "07:00", to: "22:00" };
+    return null;
+  }
+
+  function guessZoneType(name, keywords) {
+    for (const [type, words] of keywords) {
+      for (const t of tokens(name)) {
+        if (words.some((k) => t === k || t.startsWith(k) || t.endsWith(k))) return type;
+      }
+    }
+    return null;
+  }
+
+  function findRoom(toks, rooms) {
+    const sorted = [...rooms].sort((a, b) => tokens(b.name).length - tokens(a.name).length);
+    for (const room of sorted) {
+      const rt = tokens(room.name);
+      for (let i = 0; i + rt.length <= toks.length; i++) {
+        let ok = true;
+        for (let j = 0; j < rt.length; j++) {
+          const t = toks[i + j];
+          const last = j === rt.length - 1;
+          if (!(t === rt[j] || (last && /^(s|n|en|e|es)$/.test(t.slice(rt[j].length)) && t.startsWith(rt[j])))) {
+            ok = false; break;
+          }
+        }
+        if (ok) return room;
+      }
+    }
+    return null;
+  }
+
+  function invert(window) {
+    return { from: window.to === "24:00" ? "00:00" : window.to, to: window.from };
+  }
+
+  function parseSentence(sentence, rooms, keywords) {
+    const original = sentence.trim();
+    let folded = fold(original);
+    const condition = {};
+    for (const [phrases, key, value] of PRESENCE) {
+      for (const ph of phrases) {
+        if (folded.includes(ph)) {
+          condition[key] = [value];
+          folded = folded.replace(ph, " ");
+        }
+      }
+    }
+    const toks = folded.split(/[^a-z0-9:]+/).filter(Boolean);
+
+    let action = null;
+    for (const [a, words] of ACTIONS) if (hasAny(toks, words)) { action = a; break; }
+    if (!action) return { unparsed: original, reason: "no action recognised" };
+
+    let agent = "*";
+    for (const [a, words] of AGENTS) if (hasAny(toks, words)) { agent = a; break; }
+
+    const room = findRoom(toks, rooms);
+    let zone = "*";
+    if (room) zone = room.zone_id;
+    else {
+      const t = guessZoneType(toks.join(" "), keywords);
+      if (t) zone = { zone_type: t };
+    }
+
+    const time = findTime(folded, toks);
+    const only = hasAny(toks, ONLY);
+    const negated = hasAny(toks, NEGATION);
+    let effect;
+    const rule = {};
+    if (only && time) {
+      effect = "deny";
+      condition.time = invert(time);
+    } else if (only) {
+      return { unparsed: original, reason: "'only' without a time window needs two rules; write them separately" };
+    } else {
+      if (time) condition.time = time;
+      if (negated) {
+        effect = "deny";
+        if (hasAny(toks, ABSOLUTE)) rule.absolute = true;
+      } else if (hasAny(toks, SLOW) || hasAny(toks, ESCORT)) {
+        effect = "require";
+        rule.requirement = {};
+        if (hasAny(toks, SLOW)) rule.requirement.speed_max_mps = 0.3;
+        if (hasAny(toks, ESCORT)) rule.requirement.escort = true;
+      } else if (hasAny(toks, ALLOW)) {
+        effect = "allow";
+      } else {
+        return { unparsed: original, reason: "neither allowed nor forbidden" };
+      }
+    }
+    if (condition.time) {
+      if (hasAny(toks, WEEKEND)) condition.time.days = ["sat", "sun"];
+      else if (hasAny(toks, WEEKDAYS)) condition.time.days = ["mon", "tue", "wed", "thu", "fri"];
+    }
+    const out = { agent, zone, action, effect };
+    if (rule.absolute) out.absolute = true;
+    if (Object.keys(condition).length) out.condition = condition;
+    if (rule.requirement) out.requirement = rule.requirement;
+    return { rule: out };
+  }
+
+  const DEFAULTS = {
+    enter: "allow", traverse: "allow", stop: "allow", manipulate: "deny", record_video: "deny",
+    record_audio: "deny", speak: "allow", charge: "deny", use_lift: "deny", open_door: "deny",
+  };
+
+  /* input: {place_name, contact, language, timezone, valid_from, rooms: [{name, zone_type?, polygon}], sentences: [..]} */
+  function buildDocument(input, keywords) {
+    const rooms = input.rooms.map((r) => ({
+      ...r,
+      zone_id: cleanId(r.name),
+      zone_type: r.zone_type || guessZoneType(r.name, keywords) || "room",
+    }));
+    const rules = [];
+    const unparsed = [];
+    for (const s of input.sentences.filter((x) => x.trim())) {
+      const res = parseSentence(s, rooms, keywords);
+      if (res.rule) {
+        rules.push({ rule_id: String(rules.length + 1), ...res.rule, label: { [input.language]: s.trim() } });
+      } else {
+        unparsed.push({ sentence: res.unparsed, reason: res.reason });
+      }
+    }
+    const doc = {
+      "@context": "https://irot.com/ns/placerule/0.1/context.jsonld",
+      type: "Placerule",
+      placerule_version: "0.1",
+      id: "urn:placerule:home:" + cleanId(input.place_name),
+      revision: 1,
+      profile: "light",
+      language: input.language,
+      valid_from: input.valid_from,
+      publisher: { role: input.role || "resident", contact: input.contact },
+      place: { name: input.place_name, kind: "home", timezone: input.timezone },
+      map: { kind: "plan", ref: input.map_ref || "sketch drawn in the Placerule Light demo", unit: "m" },
+      zones: rooms.map((r) => {
+        const z = { zone_id: r.zone_id, zone_type: r.zone_type, label: { [input.language]: r.name }, polygon: r.polygon };
+        return z;
+      }),
+      rules,
+      defaults: { ...DEFAULTS },
+      responsible: { role: input.role || "resident", contact: input.contact },
+    };
+    return { doc, unparsed, too_many_rules: rules.length > 10 };
+  }
+
+  return { fold, tokens, cleanId, guessZoneType, parseSentence, buildDocument };
+})();
+
+if (typeof module !== "undefined" && module.exports) module.exports = PlaceruleNL;
+
+</script>
+<script>
+(() => {
+  const CELL = 16, RES = 0.5, COLS = 40, ROWS = 30;
+  const TYPES = ZONE_KEYWORDS.map(([t]) => t);
+  const state = {
+    rooms: [
+      { name: "Flur", polygon: [[0, 0], [10, 0], [10, 1.5], [0, 1.5]] },
+      { name: "Wohnzimmer", polygon: [[0, 1.5], [6, 1.5], [6, 7], [0, 7]] },
+      { name: "Küche", polygon: [[6, 1.5], [10, 1.5], [10, 5], [6, 5]] },
+      { name: "Kinderzimmer", polygon: [[0, 7], [4, 7], [4, 11], [0, 11]] },
+      { name: "Schlafzimmer", polygon: [[4, 7], [8, 7], [8, 11], [4, 11]] },
+      { name: "Bad", polygon: [[8, 7], [10, 7], [10, 11], [8, 11]] },
+    ],
+    selected: 0, lastDoc: null,
+  };
+  const SAMPLES = {
+    de: ["Kein Roboter darf nachts ins Kinderzimmer.", "Im Bad wird nie gefilmt.",
+         "Der Saugroboter darf das Wohnzimmer nur zwischen 9 und 17 Uhr betreten.", "Keine Kamera, wenn Kinder da sind.",
+         "In der Küche nichts anfassen.", "Der Saugroboter darf im Flur laden."],
+    en: ["No robot may enter the Schlafzimmer at night.", "The vacuum may record video in the Wohnzimmer when nobody is home."],
+    es: ["Ningún robot puede entrar en el Bad.", "La aspiradora no puede hablar por la noche."],
+  };
+  const $ = (id) => document.getElementById(id);
+  const canvas = $("plan"), ctx = canvas.getContext("2d");
+  state.rooms.forEach((r) => (r.zone_type = PlaceruleNL.guessZoneType(r.name, ZONE_KEYWORDS) || "room"));
+
+  function css(name) { return getComputedStyle(document.documentElement).getPropertyValue(name).trim(); }
+
+  function renderRooms() {
+    const t = $("rooms");
+    t.innerHTML = "";
+    state.rooms.forEach((r, i) => {
+      const tr = document.createElement("tr");
+      if (i === state.selected) tr.className = "selected";
+      const name = document.createElement("td"); name.textContent = r.name;
+      const typeTd = document.createElement("td");
+      const sel = document.createElement("select");
+      sel.setAttribute("aria-label", "Raumart " + r.name);
+      TYPES.forEach((ty) => { const o = document.createElement("option"); o.value = o.textContent = ty; sel.appendChild(o); });
+      sel.value = r.zone_type;
+      sel.onchange = () => { r.zone_type = sel.value; };
+      typeTd.appendChild(sel);
+      const geo = document.createElement("td"); geo.textContent = r.polygon ? "gezeichnet" : "noch nicht gezeichnet";
+      if (!r.polygon) geo.className = "warn";
+      const act = document.createElement("td");
+      const pick = document.createElement("button"); pick.className = "secondary"; pick.textContent = "Zeichnen";
+      pick.onclick = () => { state.selected = i; renderRooms(); draw(); };
+      const del = document.createElement("button"); del.className = "secondary"; del.textContent = "Entfernen";
+      del.onclick = () => { state.rooms.splice(i, 1); state.selected = Math.max(0, Math.min(state.selected, state.rooms.length - 1)); renderRooms(); draw(); };
+      act.append(pick, " ", del);
+      tr.append(name, typeTd, geo, act);
+      t.appendChild(tr);
+    });
+  }
+
+  // map y grows upwards; canvas y grows downwards
+  const toPx = ([x, y]) => [x / RES * CELL, canvas.height - y / RES * CELL];
+  let drag = null;
+
+  function draw() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.strokeStyle = css("--line"); ctx.lineWidth = 1;
+    for (let c = 0; c <= COLS; c++) { ctx.beginPath(); ctx.moveTo(c * CELL + 0.5, 0); ctx.lineTo(c * CELL + 0.5, canvas.height); ctx.stroke(); }
+    for (let r = 0; r <= ROWS; r++) { ctx.beginPath(); ctx.moveTo(0, r * CELL + 0.5); ctx.lineTo(canvas.width, r * CELL + 0.5); ctx.stroke(); }
+    state.rooms.forEach((room, i) => {
+      if (!room.polygon) return;
+      ctx.beginPath();
+      room.polygon.forEach((p, k) => { const [x, y] = toPx(p); k ? ctx.lineTo(x, y) : ctx.moveTo(x, y); });
+      ctx.closePath();
+      ctx.fillStyle = i === state.selected ? css("--sel") : css("--zone"); ctx.fill();
+      ctx.strokeStyle = css("--zone-line"); ctx.lineWidth = 2; ctx.stroke();
+      const [x, y] = toPx(room.polygon[3] || room.polygon[0]);
+      ctx.fillStyle = css("--fg"); ctx.font = "13px system-ui, sans-serif"; ctx.fillText(room.name, x + 4, y + 16);
+    });
+    if (drag) {
+      ctx.strokeStyle = css("--warn"); ctx.lineWidth = 2;
+      ctx.strokeRect(Math.min(drag.x0, drag.x1) * CELL, Math.min(drag.y0, drag.y1) * CELL,
+        (Math.abs(drag.x1 - drag.x0) + 1) * CELL, (Math.abs(drag.y1 - drag.y0) + 1) * CELL);
+    }
+  }
+
+  function cellAt(ev) {
+    const rect = canvas.getBoundingClientRect();
+    const x = (ev.clientX - rect.left) * (canvas.width / rect.width), y = (ev.clientY - rect.top) * (canvas.height / rect.height);
+    return [Math.max(0, Math.min(COLS - 1, Math.floor(x / CELL))), Math.max(0, Math.min(ROWS - 1, Math.floor(y / CELL)))];
+  }
+  canvas.addEventListener("pointerdown", (ev) => { const [c, r] = cellAt(ev); drag = { x0: c, y0: r, x1: c, y1: r }; canvas.setPointerCapture(ev.pointerId); draw(); });
+  canvas.addEventListener("pointermove", (ev) => { if (!drag) return; const [c, r] = cellAt(ev); drag.x1 = c; drag.y1 = r; draw(); });
+  canvas.addEventListener("pointerup", () => {
+    if (!drag || !state.rooms[state.selected]) { drag = null; draw(); return; }
+    const c0 = Math.min(drag.x0, drag.x1), c1 = Math.max(drag.x0, drag.x1) + 1;
+    const r0 = Math.min(drag.y0, drag.y1), r1 = Math.max(drag.y0, drag.y1) + 1;
+    const x0 = c0 * RES, x1 = c1 * RES, yTop = (ROWS - r0) * RES, yBot = (ROWS - r1) * RES;
+    state.rooms[state.selected].polygon = [[x0, yBot], [x1, yBot], [x1, yTop], [x0, yTop]];
+    drag = null; renderRooms(); draw();
+  });
+
+  $("addroom").onclick = () => {
+    const name = $("newroom").value.trim();
+    if (!name) return;
+    state.rooms.push({ name, zone_type: PlaceruleNL.guessZoneType(name, ZONE_KEYWORDS) || "room", polygon: null });
+    state.selected = state.rooms.length - 1; $("newroom").value = ""; renderRooms(); draw();
+  };
+  $("sample").onclick = () => { $("sentences").value = SAMPLES[$("lang").value].join("\n"); };
+
+  function offsetFor(dateStr) {
+    const m = -new Date(dateStr + "T00:00:00").getTimezoneOffset();
+    const sign = m >= 0 ? "+" : "-", a = Math.abs(m);
+    return sign + String(Math.floor(a / 60)).padStart(2, "0") + ":" + String(a % 60).padStart(2, "0");
+  }
+
+  $("build").onclick = () => {
+    const notes = $("notes"); notes.innerHTML = "";
+    const missing = state.rooms.filter((r) => !r.polygon).map((r) => r.name);
+    const date = $("from").value || "2027-01-01";
+    const result = PlaceruleNL.buildDocument({
+      place_name: $("place").value, contact: $("contact").value, language: $("lang").value,
+      timezone: Intl.DateTimeFormat().resolvedOptions().timeZone || "Europe/Berlin",
+      valid_from: date + "T00:00:00" + offsetFor(date),
+      rooms: state.rooms.filter((r) => r.polygon),
+      sentences: $("sentences").value.split("\n"),
+    }, ZONE_KEYWORDS);
+    const add = (text) => { const p = document.createElement("p"); p.className = "warn"; p.textContent = text; notes.appendChild(p); };
+    if (missing.length) add("Ohne Zeichnung, nicht übernommen: " + missing.join(", "));
+    result.unparsed.forEach((u) => add("Nicht verstanden: «" + u.sentence + "» (" + u.reason + ")"));
+    if (result.too_many_rules) add("Mehr als 10 Regeln: Light erlaubt höchstens 10.");
+    state.lastDoc = result.doc;
+    $("out").textContent = JSON.stringify(result.doc, null, 2);
+    $("download").disabled = false;
+  };
+  $("download").onclick = () => {
+    if (!state.lastDoc) return;
+    const blob = new Blob([JSON.stringify(state.lastDoc, null, 2) + "\n"], { type: "application/json" });
+    const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "placerule.json"; a.click();
+    URL.revokeObjectURL(a.href);
+  };
+  renderRooms(); draw();
+})();
+</script>
+</body>
+</html>
