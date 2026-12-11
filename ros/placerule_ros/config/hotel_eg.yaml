@@ -14,3 +14,6 @@ placerule:
     height: 400
     reevaluate_sec: 60.0
     reload_sec: 3600.0
+    # Masks are the most restrictive of now and the coming interval, so a robot never sees yesterday's mask
+    # after a rule changed. -1 = the refresh interval, 0 = off.
+    lookahead_sec: -1.0

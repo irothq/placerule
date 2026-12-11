@@ -175,6 +175,18 @@ code or an NFC tag (anyone can write one) must not read local files from it. An 
 URI record; chunked records are not read. For a public space (`city`) the municipality
 publishes the same document at a URL of its own, like an MDS Policy feed.
 
+**Door page.** The URL on the label may be the address of a web page for people instead of the JSON
+document: a page that names the document with `<link rel="placerule" type="application/ld+json" href="placerule.json">`.
+A reader that gets HTML (the body starts with `<`) takes the first such link of the page (not one inside a
+comment or a script) and fetches it **once**: on the same origin (same scheme and host, `https` or `http` to
+`localhost`) for a page that came over the network, a file in the same folder for a page on disk. Any other
+target is refused (`door_link_refused`), a page without the link is `no_placerule_link`, and the target
+being a page again is `not_json`. The expected hash of the payload applies to the document found, not to the
+page. A door page shows the document to people (zone by zone for a machine class, time and presence, on the
+plan, as a table of rules) and compares the document it carries with the hash in the address and with the
+file robots read; it must treat the document as untrusted text. The reference page is produced by
+`placerule door`.
+
 ## 9. Relation to Aufgabenblatt
 
 Placerule owns zones, agent classes and place actions. Aufgabenblatt owns task types and "done and how it

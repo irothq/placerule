@@ -13,6 +13,7 @@ import time
 import urllib.error
 import urllib.parse
 import urllib.request
+from html.parser import HTMLParser
 from pathlib import Path
 
 from .jsonio import loads
@@ -166,33 +167,95 @@ def _read_limited(resp, total_timeout: float) -> bytes | str:
             return "too_slow"
 
 
-def fetch(source: str, timeout: float = 5.0, opener: urllib.request.OpenerDirector | None = None,
-          allow_files: bool = True, total_timeout: float = TOTAL_TIMEOUT):
-    """Load a document from a path, file: URL or https: URL (http only to localhost).
-    Returns (doc, None) or (None, error). A reader that takes the source from a QR code or NFC tag
-    (anyone can write one) passes allow_files=False so a tag cannot point it at local files."""
+class _LinkFinder(HTMLParser):
+    """First <link rel="placerule" href=...> of a page. Comments and script text are not markup."""
+
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.href: str | None = None
+
+    def handle_starttag(self, tag, attrs):
+        if tag == "link" and self.href is None:
+            a = dict(attrs)
+            if "placerule" in (a.get("rel") or "").lower().split() and a.get("href"):
+                self.href = a["href"]
+
+
+def find_door_link(page: str) -> str | None:
+    finder = _LinkFinder()
+    finder.feed(page)
+    finder.close()
+    return finder.href
+
+
+def _door_target(base: str, href: str) -> str | None:
+    """Where the link of a door page may lead: the same origin (https, or http to localhost) for a page that
+    came over the network; a file in the same folder for a page on disk. None = refused."""
+    parsed = urllib.parse.urlparse(base)
+    if parsed.scheme in ("http", "https"):
+        joined = urllib.parse.urljoin(base, href)
+        target = urllib.parse.urlparse(joined)
+        if remote_allowed(joined) and (target.scheme, target.netloc) == (parsed.scheme, parsed.netloc):
+            return joined
+        return None
+    link = urllib.parse.urlparse(href)
+    if link.scheme or link.netloc or href.startswith("/"):
+        return None
+    page = Path(urllib.parse.unquote(parsed.path) if parsed.scheme == "file" else base).resolve()
+    target = (page.parent / urllib.parse.unquote(link.path)).resolve()
+    return str(target) if target.parent == page.parent else None
+
+
+def _get(source: str, timeout: float, opener, allow_files: bool, total_timeout: float):
+    """(text, base, None) or (None, None, error). `base` is where the text really came from (after redirects)."""
     try:
         parsed = urllib.parse.urlparse(source)
     except ValueError:
-        return None, "bad_url"
+        return None, None, "bad_url"
+    if parsed.scheme in ("", "file"):
+        if not allow_files:
+            return None, None, "unsupported_scheme"
+        path = Path(urllib.parse.unquote(parsed.path) if parsed.scheme == "file" else source)
+        if path.stat().st_size > MAX_BYTES:
+            return None, None, "too_large"
+        return path.read_text("utf-8"), str(path), None
+    if parsed.scheme == "http" and parsed.hostname not in LOCAL_HOSTS:
+        return None, None, "insecure_http"
+    if parsed.scheme not in ("http", "https"):
+        return None, None, "unsupported_scheme"
+    req = urllib.request.Request(source, headers={"Accept": "application/ld+json, application/json"})
+    with (opener or build_opener()).open(req, timeout=timeout) as resp:
+        body = _read_limited(resp, total_timeout)
+        final = resp.geturl() if hasattr(resp, "geturl") else source
+    if isinstance(body, str):
+        return None, None, body
+    return body.decode("utf-8"), final or source, None
+
+
+def fetch(source: str, timeout: float = 5.0, opener: urllib.request.OpenerDirector | None = None,
+          allow_files: bool = True, total_timeout: float = TOTAL_TIMEOUT):
+    """Load a document from a path, file: URL or https: URL (http only to localhost).
+    Returns (doc, None) or (None, error). The address may also be a door page (SPEC 8): HTML that names
+    the document with <link rel="placerule" href="...">; the link is followed once, on the same origin.
+    A reader that takes the source from a QR code or NFC tag (anyone can write one) passes
+    allow_files=False so a tag cannot point it at local files."""
     try:
-        if parsed.scheme in ("", "file"):
-            if not allow_files:
-                return None, "unsupported_scheme"
-            path = Path(urllib.parse.unquote(parsed.path) if parsed.scheme == "file" else source)
-            if path.stat().st_size > MAX_BYTES:
-                return None, "too_large"
-            return loads(path.read_text("utf-8")), None
-        if parsed.scheme == "http" and parsed.hostname not in LOCAL_HOSTS:
-            return None, "insecure_http"
-        if parsed.scheme not in ("http", "https"):
-            return None, "unsupported_scheme"
-        req = urllib.request.Request(source, headers={"Accept": "application/ld+json, application/json"})
-        with (opener or build_opener()).open(req, timeout=timeout) as resp:
-            body = _read_limited(resp, total_timeout)
-        if isinstance(body, str):
-            return None, body
-        return loads(body.decode("utf-8")), None
+        text, base, err = _get(source, timeout, opener, allow_files, total_timeout)
+        if err:
+            return None, err
+        if text.lstrip()[:1] == "<":  # a door page, not JSON (JSON never starts with '<')
+            href = find_door_link(text)
+            if href is None:
+                return None, "no_placerule_link"
+            target = _door_target(base, href)
+            if target is None:
+                return None, "door_link_refused"
+            text, _, err = _get(target, timeout, opener, allow_files, total_timeout)
+            if err:
+                return None, err
+            if text.lstrip()[:1] == "<":  # one hop only
+                return None, "not_json"
+        return loads(text), None
     except FileNotFoundError:
         return None, "not_found"
     except RedirectRefused:

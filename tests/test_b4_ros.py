@@ -9,6 +9,7 @@ Expected cells are worked out by hand from the hotel example (grid 0.5 m, 52 x 4
 
 import importlib.util
 import json
+import re
 import sys
 import xml.etree.ElementTree as ET
 from collections import deque
@@ -263,7 +264,8 @@ def test_node_publishes_masks_info_and_status(node_module):
     node = module.PlaceruleNode()
     pubs = node.publishers
     assert set(pubs) == {"keepout_filter_mask", "keepout_costmap_filter_info", "speed_filter_mask",
-                         "speed_costmap_filter_info", "placerule/sensor_policy", "placerule/status"}
+                         "speed_costmap_filter_info", "placerule/sensor_policy", "placerule/status",
+                         "placerule/answer"}
     mask = pubs["keepout_filter_mask"].sent[-1]
     assert keepout_cells(SimpleNamespace(keepout=mask.data)) == TECHNIK | KUECHE
     assert (mask.info.width, mask.info.height, mask.info.resolution, mask.header.frame_id) == (52, 40, 0.5, "map")
@@ -308,3 +310,86 @@ def test_ros_package_metadata():
     assert "placerule_node = placerule_ros.node:main" in setup
     for rel in ("launch/placerule.launch.py", "config/hotel_eg.yaml", "resource/placerule_ros"):
         assert (ROOT / "ros" / "placerule_ros" / rel).exists()
+
+
+# --- B14: look-ahead and the ask topic -------------------------------------------------------
+
+def test_runtime_ask_answers_with_the_robots_own_context():
+    rt = Runtime(str(VALID / "pro-hotel-rhein.json"), "cleaning_robot", "OG1", Grid(0.5, 0, 0, 52, 20))
+    rt.load(NIGHT)
+    room = '{"zone": "H1-OG1-101", "action": "enter"}'
+    assert rt.ask(room, NIGHT)["effect"] == "deny"  # presence unknown: cautious
+    rt.set_context('{"presence": []}')
+    assert rt.ask(room, NIGHT)["effect"] == "allow"
+    rt.set_context('{"presence": ["guests"]}')
+    assert rt.ask(room, NIGHT)["effect"] == "deny"
+    other = rt.ask('{"zone": "H1-EG-KUECHE", "action": "enter", "agent": "transport_robot"}', NIGHT)
+    assert other["effect"] == "deny" and other["placerule"]["revision"] == 3  # any class can be asked about
+
+
+def test_runtime_ask_never_raises():
+    rt = Runtime(str(VALID / "pro-hotel-rhein.json"), "cleaning_robot", "OG1", Grid(0.5, 0, 0, 52, 20))
+    rt.load(NIGHT)
+    for bad in ("not json", "[]", "{}", '{"zone": "Z"}', '{"zone": "Z", "action": "fly"}', '{"zone": "Z", "action": "enter", "x": 1}',
+                '{"zone": "Z", "action": "enter", "at": "tomorrow"}', '{"zone": 5, "action": "enter"}'):
+        answer = rt.ask(bad, NIGHT)
+        assert "error" in answer and "effect" not in answer, bad
+
+
+def test_runtime_ask_without_a_document_answers_as_without_placerule():
+    rt = Runtime("/nonexistent/placerule.json", "humanoid", "EG", Grid(0.5, 0, 0, 4, 4))
+    rt.load(NIGHT)
+    answer = rt.ask('{"zone": "Z", "action": "record_video"}', NIGHT)
+    assert answer["effect"] == "deny" and answer["reason"] == "no_valid_placerule"
+
+
+def test_node_answers_on_the_ask_topic(node_module):
+    module, params, _ = node_module
+    params.update({"source": str(VALID / "pro-hotel-rhein.json"), "agent_class": "transport_robot", "level": "EG",
+                   "resolution": 0.5, "width": 52, "height": 40})
+    node = module.PlaceruleNode()
+    node.subs["placerule/ask"](SimpleNamespace(data='{"zone": "H1-EG-KUECHE", "action": "enter"}'))
+    answer = json.loads(node.publishers["placerule/answer"].sent[-1].data)
+    assert answer["effect"] == "deny" and answer["reason"] == "rule"
+    node.subs["placerule/ask"](SimpleNamespace(data="garbage"))
+    assert "error" in json.loads(node.publishers["placerule/answer"].sent[-1].data)
+
+
+def test_node_masks_look_ahead_by_default(node_module, monkeypatch):
+    module, params, _ = node_module
+    closing = datetime.fromisoformat("2027-03-10T21:59:40+01:00")  # the kitchen closes at 22:00
+    monkeypatch.setattr(module.PlaceruleNode, "now", lambda self: closing)
+    params.update({"source": str(VALID / "pro-hotel-rhein.json"), "agent_class": "transport_robot", "level": "EG",
+                   "resolution": 0.5, "width": 52, "height": 40})
+    ahead = module.PlaceruleNode().publishers["keepout_filter_mask"].sent[-1]
+    assert keepout_cells(SimpleNamespace(keepout=ahead.data)) == TECHNIK | KUECHE
+    params["lookahead_sec"] = 0.0
+    now_only = module.PlaceruleNode().publishers["keepout_filter_mask"].sent[-1]
+    assert keepout_cells(SimpleNamespace(keepout=now_only.data)) == TECHNIK
+
+
+def test_node_refuses_a_negative_resolution_and_names_the_parameter(node_module):
+    module, params, _ = node_module
+    params.update({"source": str(VALID / "pro-hotel-rhein.json"), "width": 10, "height": 10, "resolution": -1.0})
+    with pytest.raises(ValueError, match="resolution"):
+        module.PlaceruleNode()
+
+
+def test_nav2_filter_snippet_uses_the_topics_the_node_publishes():
+    text = (ROOT / "ros" / "placerule_ros" / "config" / "nav2_filters.yaml").read_text("utf-8")
+    node_src = (ROOT / "ros" / "placerule_ros" / "placerule_ros" / "node.py").read_text("utf-8")
+    for topic in re.findall(r'filter_info_topic: "/([a-z_]+)"', text):
+        assert f'"{topic}"' in node_src, topic  # the node creates a publisher with exactly this name
+    assert "nav2_costmap_2d::KeepoutFilter" in text and "nav2_costmap_2d::SpeedFilter" in text
+    assert 'speed_limit_topic: "/speed_limit"' in text
+    setup = (ROOT / "ros" / "placerule_ros" / "setup.py").read_text("utf-8")
+    assert "config/nav2_filters.yaml" in setup
+
+
+def test_ros_readme_names_every_topic_and_parameter_of_the_node():
+    readme = (ROOT / "ros" / "placerule_ros" / "README.md").read_text("utf-8")
+    node_src = (ROOT / "ros" / "placerule_ros" / "placerule_ros" / "node.py").read_text("utf-8")
+    for name in re.findall(r'create_(?:publisher|subscription)\(\w+, "([a-z_/]+)"', node_src):
+        assert f"`{name}`" in readme, name
+    for name in re.findall(r'\("([a-z_]+)", (?:"|[-0-9])', node_src.split("declare_parameter")[1].split("if not p[")[0]):
+        assert f"`{name}`" in readme, name

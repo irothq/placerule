@@ -16,11 +16,11 @@ tested here without a ROS installation:
 
 import json
 import math
-from dataclasses import dataclass, field
-from datetime import datetime
+from dataclasses import dataclass, field, replace
+from datetime import datetime, timedelta
 
 from . import geometry
-from .decide import Engine, Query
+from .decide import Engine, Query, make_query
 from .discovery import fetch, parse_payload
 from .jsonio import loads
 from .vocab import MODES, PRESENCE
@@ -78,7 +78,9 @@ class Evaluation:
 
 
 def speed_value(mps: float) -> int:
-    return max(1, min(100, round(mps / SPEED_MULTIPLIER)))
+    """Mask value for a speed limit in m/s. Rounded DOWN: the mask must never allow more than the rule.
+    The smallest value is 1 (0.05 m/s): a rule below that cannot be written in a mask and gets the best one."""
+    return max(1, min(100, math.floor(mps / SPEED_MULTIPLIER + 1e-9)))
 
 
 def _zone_decisions(engine: Engine, ctx: Context, zone_id: str) -> dict:
@@ -126,6 +128,30 @@ def evaluate(engine: Engine, ctx: Context, level: str | None, grid: Grid) -> Eva
     sensor = {zid: {"record_video": d["record_video"]["effect"], "record_audio": d["record_audio"]["effect"]}
               for zid, d in decisions.items()}
     return Evaluation(keepout, speed, no_goal, sensor, decisions)
+
+
+def _combine(a: Evaluation, b: Evaluation) -> Evaluation:
+    """The more restrictive of two evaluations: keep-out wins, the lower speed limit wins (0 = no limit)."""
+    speed = [y if x == FREE else x if y == FREE else min(x, y) for x, y in zip(a.speed, b.speed)]
+    sensor = {zid: {k: ("deny" if "deny" in (v, b.sensor_policy.get(zid, {}).get(k)) else v) for k, v in pol.items()}
+              for zid, pol in a.sensor_policy.items()}
+    return Evaluation([max(x, y) for x, y in zip(a.keepout, b.keepout)], speed,
+                      sorted(set(a.no_goal) | set(b.no_goal)), sensor, a.decisions)
+
+
+def evaluate_ahead(engine: Engine, ctx: Context, level: str | None, grid: Grid, horizon_s: float) -> Evaluation:
+    """Masks that stay safe until the next refresh: the most restrictive of now, half way and the end of
+    `horizon_s`. Without it a robot sees the old mask for up to one refresh interval after a rule changes
+    (found by the simulation: it walked into a kitchen that had closed a second earlier). A window that
+    opens and closes entirely between two samples is not seen; keep the horizon short (default: the refresh)."""
+    now = evaluate(engine, ctx, level, grid)
+    if horizon_s <= 0:
+        return now
+    out = now
+    for fraction in (0.5, 1.0):
+        later = replace(ctx, at=ctx.at + timedelta(seconds=horizon_s * fraction))
+        out = _combine(out, evaluate(engine, later, level, grid))
+    return out
 
 
 def rmf_zone_sets(engine: Engine, ctx: Context) -> dict:
@@ -220,8 +246,28 @@ class Runtime:
     def context(self, now: datetime) -> Context:
         return Context(self.agent_class, now, self.manufacturer, self.model, self.presence, self.mode)
 
-    def evaluate(self, now: datetime) -> Evaluation:
-        return evaluate(self.engine, self.context(now), self.level, self.grid)
+    def ask(self, text: str, now: datetime) -> dict:
+        """One question from another node (a task planner, a teleoperation UI): JSON {zone, action} and
+        optionally agent, at, presence, mode, task, manufacturer, model. What is missing comes from this
+        robot (its class, the time now, the presence and mode it reported). Never raises: a question that
+        cannot be understood is answered with {"error": ...}."""
+        try:
+            data = loads(text)
+            if not isinstance(data, dict):
+                raise ValueError("a question is a JSON object")
+            q = {"agent": self.agent_class, "at": now.isoformat()}
+            for key, value in (("manufacturer", self.manufacturer), ("model", self.model), ("mode", self.mode)):
+                if value is not None:
+                    q[key] = value
+            if self.presence is not None:
+                q["presence"] = sorted(self.presence)
+            q.update(data)
+            return self.engine.ask(make_query(q))
+        except (ValueError, TypeError, RecursionError) as e:
+            return {"error": str(e)}
+
+    def evaluate(self, now: datetime, lookahead_s: float = 0.0) -> Evaluation:
+        return evaluate_ahead(self.engine, self.context(now), self.level, self.grid, lookahead_s)
 
     def status_json(self) -> str:
         return json.dumps({"valid": self.engine.valid, "problem": self.engine.problem,

@@ -7,12 +7,15 @@ Topics (names as in the Nav2 keepout and speed filter tutorials):
   speed_filter_mask, speed_costmap_filter_info       (type 2: absolute m/s)
   placerule/sensor_policy                            std_msgs/String (JSON per zone)
   placerule/status                                   std_msgs/String (JSON: valid, hash, read line)
+  placerule/answer                                   std_msgs/String (JSON decision, or {"error": ...})
 Subscribes:
   placerule/context                                  std_msgs/String (JSON {"presence": [...], "mode": "..."})
+  placerule/ask                                      std_msgs/String (JSON {"zone": ..., "action": ...}, answered on placerule/answer)
 
 All translation lives in placerule.ros_bridge (tested without ROS); this file only wires topics.
 """
 
+import json
 from datetime import datetime
 
 import rclpy
@@ -33,10 +36,14 @@ class PlaceruleNode(Node):
         p = {name: self.declare_parameter(name, default).value for name, default in (
             ("source", ""), ("expected_hash", ""), ("agent_class", "transport_robot"), ("manufacturer", ""),
             ("model", ""), ("level", ""), ("frame_id", "map"), ("resolution", 0.05), ("origin_x", 0.0),
-            ("origin_y", 0.0), ("width", 0), ("height", 0), ("reevaluate_sec", 60.0), ("reload_sec", 3600.0))}
+            ("origin_y", 0.0), ("width", 0), ("height", 0), ("reevaluate_sec", 60.0), ("reload_sec", 3600.0),
+            ("lookahead_sec", -1.0))}
         if not p["source"] or p["width"] <= 0 or p["height"] <= 0:
             raise ValueError("parameters 'source', 'width' and 'height' are required")
         self.frame_id = p["frame_id"]
+        # Masks are safe until the next refresh: the most restrictive of now and the coming interval
+        # (negative = the refresh interval itself, 0 = off). See placerule.ros_bridge.evaluate_ahead.
+        self.lookahead = float(p["reevaluate_sec"]) if p["lookahead_sec"] < 0 else float(p["lookahead_sec"])
         self.grid = Grid(p["resolution"], p["origin_x"], p["origin_y"], p["width"], p["height"])
         self.runtime = Runtime(p["source"], p["agent_class"], p["level"] or None, self.grid,
                                expected_hash=p["expected_hash"] or None,
@@ -48,8 +55,10 @@ class PlaceruleNode(Node):
             "speed_info": self.create_publisher(CostmapFilterInfo, "speed_costmap_filter_info", LATCHED),
             "sensor": self.create_publisher(String, "placerule/sensor_policy", LATCHED),
             "status": self.create_publisher(String, "placerule/status", LATCHED),
+            "answer": self.create_publisher(String, "placerule/answer", 10),
         }
         self.create_subscription(String, "placerule/context", self.on_context, 10)
+        self.create_subscription(String, "placerule/ask", self.on_ask, 10)
         self._last = None
         self.reload()
         self.create_timer(float(p["reevaluate_sec"]), self.publish)
@@ -94,8 +103,14 @@ class PlaceruleNode(Node):
         msg.multiplier = float(FILTER_INFO[kind]["multiplier"])
         return msg
 
+    def on_ask(self, msg):
+        """A question on placerule/ask, e.g. {"zone": "H1-EG-KUECHE", "action": "enter"}; the answer goes to
+        placerule/answer (the decision, or {"error": ...}). Nothing here raises into the executor."""
+        answer = self.runtime.ask(msg.data, self.now())
+        self.pub["answer"].publish(String(data=json.dumps(answer, sort_keys=True, separators=(",", ":"))))
+
     def publish(self):
-        ev = self.runtime.evaluate(self.now())
+        ev = self.runtime.evaluate(self.now(), self.lookahead)
         sensor = sensor_policy_json(ev, self.runtime.engine)
         state = (tuple(ev.keepout), tuple(ev.speed), sensor)
         if state == self._last:

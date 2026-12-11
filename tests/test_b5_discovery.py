@@ -126,7 +126,8 @@ def test_discover_from_nfc_bytes():
 @pytest.mark.parametrize("routes,error", [
     ({}, "unreachable"),
     ({URL: (404, b"")}, "http_404"),
-    ({URL: (200, b"<html>")}, "not_json"),
+    ({URL: (200, b"<html>")}, "no_placerule_link"),  # a page that names no document (B15: door pages)
+    ({URL: (200, b"{not json")}, "not_json"),
     ({URL: (200, b" " * (2 * 1024 * 1024 + 1))}, "too_large"),
 ])
 def test_fetch_failures(routes, error):

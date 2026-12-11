@@ -1,0 +1,21 @@
+{
+  "level": "EG",
+  "grid": {"resolution": 0.5, "origin": [0, 0], "width": 60, "height": 48},
+  "start": "2027-03-10T21:30:00+01:00",
+  "duration_min": 150,
+  "reevaluate_s": 60,
+  "robots": [
+    {"id": "transport-1", "agent": "transport_robot", "speed_mps": 0.8, "start": [1.25, 1.25],
+     "missions": [
+       {"goal_zone": "H1-EG-KUECHE", "dwell_s": 1800},
+       {"goal": [1.25, 23.25]},
+       {"goal": [1.25, 1.25]}
+     ]},
+    {"id": "transport-2", "agent": "transport_robot", "speed_mps": 0.8, "start": [1.25, 1.25],
+     "missions": [{"goal_zone": "H1-EG-KUECHE"}]},
+    {"id": "delivery-ok", "agent": "delivery_robot", "manufacturer": "Example Robotics", "model": "D2",
+     "speed_mps": 0.8, "start": [1.25, 1.25], "missions": [{"goal_zone": "H1-EG-REZ"}]},
+    {"id": "delivery-other", "agent": "delivery_robot", "speed_mps": 0.8, "start": [1.25, 1.25],
+     "missions": [{"goal_zone": "H1-EG-REZ"}]}
+  ]
+}

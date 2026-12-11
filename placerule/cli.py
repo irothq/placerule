@@ -208,6 +208,21 @@ def build_parser() -> argparse.ArgumentParser:
     nd.add_argument("-o", "--output", required=True, help="binary NDEF message")
     nd.set_defaults(func=cmd_ndef)
 
+    dr = sub.add_parser("door", help="the door kit: a page that shows the rules of the place, the document, a QR label and an NFC tag")
+    dr.add_argument("file", help="the Placerule document")
+    dr.add_argument("-o", "--output", required=True, help="folder to write (put it on any static web server)")
+    dr.add_argument("--url", help="where the folder will be served; with it the QR label and the NFC tag are written")
+    dr.add_argument("--lang", choices=["en", "de", "es", "fr"], help="language the page opens in (default: the document's)")
+    dr.set_defaults(func=cmd_door)
+
+    sm = sub.add_parser("simulate", help="run robots through a day in a grid world and audit them against the document")
+    sm.add_argument("file", help="the Placerule document")
+    sm.add_argument("scenario", help="scenario JSON: grid, start, robots and their missions")
+    sm.add_argument("-o", "--output", help="write the full report (JSON)")
+    sm.add_argument("--trace", help="write every step as JSON lines")
+    sm.add_argument("--naive", action="store_true", help="robots ignore masks and sensor policy: what happens without Placerule")
+    sm.set_defaults(func=cmd_simulate)
+
     di = sub.add_parser("discover", help="resolve a URL, path, QR payload or NDEF file and report what a robot would load")
     di.add_argument("payload", nargs="?")
     di.add_argument("--ndef", help="read the payload from a binary NDEF file")
@@ -311,6 +326,54 @@ def cmd_ifc_check(args) -> int:
         return EXIT_USAGE
     _print_json(result)
     return EXIT_OK if not result["spaces_without_zone"] and not result["zones_without_space"] else EXIT_INVALID
+
+
+def cmd_door(args) -> int:
+    from .door import build
+    doc = _load(args.file)
+    rep = validate(doc)
+    if not rep.ok:
+        print(f"placerule: {args.file} is not valid ({', '.join(rep.codes())}); no door page for an invalid document",
+              file=sys.stderr)
+        return EXIT_INVALID
+    try:
+        result = build(doc, args.output, args.url, args.lang, source=Path(args.file).read_bytes())
+    except ValueError as e:
+        print(f"placerule: {e}", file=sys.stderr)
+        return EXIT_USAGE
+    except OSError as e:
+        print(f"placerule: cannot write {args.output}: {e.strerror or type(e).__name__}", file=sys.stderr)
+        return EXIT_USAGE
+    _print_json(result)
+    return EXIT_OK
+
+
+def cmd_simulate(args) -> int:
+    from .sim import load_scenario, simulate, write_trace
+    doc = _load(args.file)
+    engine = Engine(doc)
+    if not engine.valid:
+        print(f"placerule: {args.file} is not valid ({engine.problem}); nothing to simulate", file=sys.stderr)
+        return EXIT_INVALID
+    try:
+        scenario = load_scenario(args.scenario, doc)
+    except (ValueError, OSError) as e:
+        print(f"placerule: scenario {args.scenario}: {e}", file=sys.stderr)
+        return EXIT_USAGE
+    trace = [] if args.trace else None
+    report = simulate(engine, scenario, naive=args.naive, trace=trace)
+    try:
+        if args.output:
+            Path(args.output).write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", "utf-8")
+        if args.trace:
+            write_trace(args.trace, trace)
+    except OSError as e:
+        print(f"placerule: cannot write: {e.strerror or type(e).__name__}", file=sys.stderr)
+        return EXIT_USAGE
+    _print_json({"summary": report["summary"], "robots": [{k: r[k] for k in ("id", "agent", "distance_m", "evacuations",
+                 "violation_count")} | {"missions": [m["status"] for m in r["missions"]]} for r in report["robots"]],
+                 "violations": report["violations"][:10]})
+    return EXIT_OK if report["summary"]["ok"] else EXIT_INVALID
 
 
 def main(argv=None) -> int:

@@ -1,0 +1,12 @@
+{
+  "level": "OG1",
+  "grid": {"resolution": 0.5, "origin": [0, 0], "width": 52, "height": 20},
+  "start": "2027-03-10T10:00:00+01:00",
+  "duration_min": 90,
+  "robots": [
+    {"id": "clean-empty", "agent": "cleaning_robot", "speed_mps": 0.6, "start": [1, 1.5], "presence": [],
+     "missions": [{"goal_zone": "H1-OG1-101", "dwell_s": 600}, {"goal_zone": "H1-OG1-102", "dwell_s": 600}]},
+    {"id": "clean-guests", "agent": "cleaning_robot", "speed_mps": 0.6, "start": [1, 1.5], "presence": ["guests"],
+     "missions": [{"goal_zone": "H1-OG1-101"}, {"goal_zone": "H1-OG1-WC", "dwell_s": 300}]}
+  ]
+}

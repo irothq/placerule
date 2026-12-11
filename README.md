@@ -35,6 +35,8 @@ Omitted `--presence` / `--mode` mean *unknown*, and unknown is cautious (SPEC 4.
 | `placerule from-ifc MODEL.ifc --meta META.json -o OUT` / `placerule ifc-check FILE MODEL.ifc` | zones from IfcSpace footprints, round-trip check |
 | `placerule qr FILE --url URL -o label.svg` / `placerule ndef FILE --url URL -o tag.ndef` | door label and NFC tag with `URL#hr-hash=sha256:…` (SPEC 8) |
 | `placerule discover PAYLOAD` | what a robot would load from a URL, path, QR payload or `--ndef` file |
+| `placerule door FILE -o DIR [--url URL] [--lang en\|de\|es\|fr]` | the door kit: a page that shows the rules of the place to people, the document, a QR label and an NFC tag |
+| `placerule simulate FILE SCENARIO [-o REPORT] [--trace FILE] [--naive]` | robots in a grid world for a day, audited against the document (no ROS, no hardware) |
 
 ## What is where
 
@@ -45,9 +47,44 @@ Omitted `--presence` / `--mode` mean *unknown*, and unknown is cautious (SPEC 4.
 | `ros/placerule_ros/` | ROS 2 package (ament_python): Nav2 keepout and speed filter masks, sensor policy, read line |
 | `js/placerule-reader.js` | independent reader in JavaScript, written from the SPEC only (hash and decisions, no validation) |
 | `demo/index.html` | Placerule Light demo: draw rooms, write rules as sentences (de/en/es), get a document; works offline |
-| `examples/` | 13 valid and 34 invalid documents, 111 hand-written decisions, IFC sample building |
+| `examples/` | 13 valid and 34 invalid documents, 111 hand-written decisions, IFC sample building, 2 simulation scenarios, a door kit |
 | `corpus/` | two conformance corpora in the Prüfstand case format (decisions: 111 cases; validation: 47 cases) |
 | `tools/` | generators for everything derived (examples, IFC sample, demo page, corpora) |
+
+## The door page
+
+```bash
+.venv/bin/placerule door examples/valid/pro-hotel-rhein.json --url https://hotel.example/placerule/ -o /tmp/placerule-door
+```
+
+Writes a folder to put on any static web server: `index.html` (one self-contained page, no external
+resource, a Content-Security-Policy pinned to its own script and style), `placerule.json` (what a robot
+fetches), `label.svg` (the QR code, needs `placerule[qr]`) and `tag.ndef` (the NFC tag). The QR code opens
+the page; the page shows the rules of the place in four languages (en, de, es, fr): which machine class may do
+what in each zone at a chosen time and presence, the plan, and a table of every rule in words. It checks the
+document it carries against the hash printed on the label (`#hr-hash=` in the address) and against
+`placerule.json`, so a swapped page or file shows. A robot given the same address follows the page's
+`<link rel="placerule">` to the document ([SPEC.md](SPEC.md) section 8). The document is shown as text only,
+never as markup. An example is in `examples/door/pro-hotel-rhein/`.
+
+## Simulation without hardware
+
+```bash
+.venv/bin/placerule simulate examples/valid/pro-hotel-rhein.json examples/sim/hotel-eg-evening.json
+```
+
+Robots move through a day in a grid world that uses the same keep-out and speed masks the ROS 2 node
+publishes. They plan on the masks, wait for a zone that opens later, leave a zone that closes under them
+and switch the camera off where the policy says so. An **auditor** then asks the decision engine at every
+step, not the masks, whether the robot obeyed: it reports `entered_denied_zone`, `stayed_in_denied_zone`,
+`too_fast` and `recording_denied_zone`. `--naive` runs the same robots ignoring Placerule and shows what
+would have happened. Exit code 0 means no violation. The scenario format is checked on load
+(`placerule/sim.py`); the simulation finds adapter mistakes: it is how the speed mask that rounded a
+0.33 m/s limit up to 0.35 m/s, and the stale mask after a rule change, were found.
+
+The ROS 2 node answers questions on `placerule/ask` (`{"zone": "H1-EG-KUECHE", "action": "enter"}`) on
+`placerule/answer`, and builds its masks with a look-ahead (`lookahead_sec`) so they stay safe until the next
+refresh.
 
 ## Conformance
 

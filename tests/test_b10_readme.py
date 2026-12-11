@@ -27,15 +27,17 @@ def test_every_placerule_subcommand_is_documented_and_exists():
     assert documented == real
 
 
-def test_quick_start_commands_run():
+def test_quick_start_commands_run(tmp_path):
     for block in re.findall(r"```bash\n(.+?)\n```", README):
         if not block.startswith(".venv/bin/placerule "):
             continue
-        args = shlex.split(block)[1:]
+        args = [a.replace("/tmp/placerule-door", str(tmp_path / "door")) for a in shlex.split(block)[1:]]
         r = subprocess.run([sys.executable, "-m", "placerule.cli", *args], cwd=ROOT, capture_output=True, text=True)
         assert r.returncode == 0, (block, r.stderr)
         if args[0] == "ask":
             assert json.loads(r.stdout)["effect"] == "deny"
+    # a README command must never write into the repository (it once left a door/ folder that got committed)
+    assert not (ROOT / "door").exists() and not (ROOT / "label.svg").exists()
 
 
 def test_paths_in_readme_exist():
@@ -62,9 +64,13 @@ def test_installed_package_works_outside_the_repository(tmp_path):
     assert r.returncode == 0 and r.stdout.startswith("OK "), r.stdout + r.stderr
     from_site = subprocess.run([sys.executable, "-I", "-c",
                                 "import sys; sys.path.insert(0, sys.argv[1]); import placerule, placerule.vocab as v; "
-                                "v.context(); v.zone_keywords(); print(placerule.__file__)",
-                                str(site)], cwd=tmp_path, capture_output=True, text=True)
-    assert from_site.stdout.startswith(str(site))
+                                "v.context(); v.zone_keywords(); "
+                                "from placerule.door import render; import json; "
+                                "assert render(json.load(open(sys.argv[2])), 'en').startswith('<!doctype html>'); "
+                                "print(placerule.__file__)",
+                                str(site), str(ROOT / "examples" / "valid" / "pro-hotel-rhein.json")],
+                               cwd=tmp_path, capture_output=True, text=True)
+    assert from_site.stdout.startswith(str(site)), from_site.stderr  # the door page assets are in the wheel too
 
 
 def test_numbers_in_readme_match_the_repository():

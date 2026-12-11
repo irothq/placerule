@@ -25,7 +25,7 @@ placerule = "placerule.cli:main"
 packages = ["placerule"]
 
 [tool.setuptools.package-data]
-placerule = ["schema/*.json", "schema/*.jsonld"]  # includes zone-keywords.json
+placerule = ["schema/*.json", "schema/*.jsonld", "doorassets/*"]  # schema incl. zone-keywords.json; door page parts
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

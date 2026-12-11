@@ -1,0 +1,28 @@
+# Nav2 parameters that consume the masks of the Placerule node (merge into your nav2_params.yaml).
+# Names follow the Nav2 documentation "Navigating with Keepout Zones" and "Navigating with Speed Limits".
+# NOT RUN here: there is no ROS 2 / Nav2 on the machine this was written on (see ros/placerule_ros/README.md).
+# The filters go into BOTH costmaps. The mask topics and the filter info topics are published by placerule_node;
+# no map_server or costmap_filter_info_server is needed for them.
+
+local_costmap:
+  local_costmap:
+    ros__parameters:
+      filters: ["keepout_filter", "speed_filter"]
+      keepout_filter:
+        plugin: "nav2_costmap_2d::KeepoutFilter"
+        enabled: True
+        filter_info_topic: "/keepout_costmap_filter_info"
+      speed_filter:
+        plugin: "nav2_costmap_2d::SpeedFilter"
+        enabled: True
+        filter_info_topic: "/speed_costmap_filter_info"
+        speed_limit_topic: "/speed_limit"
+
+global_costmap:
+  global_costmap:
+    ros__parameters:
+      filters: ["keepout_filter"]
+      keepout_filter:
+        plugin: "nav2_costmap_2d::KeepoutFilter"
+        enabled: True
+        filter_info_topic: "/keepout_costmap_filter_info"
